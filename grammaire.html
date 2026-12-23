@@ -22,9 +22,12 @@ button{font:inherit;cursor:pointer}
 .action:hover{background:var(--soft)}
 .meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-top:9px;flex-wrap:wrap}
 .section{background:white;border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden;box-shadow:0 2px 8px #172b4308}
-.section-toggle{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:white;border:0;padding:17px 19px;font-weight:700;color:var(--ink);font-size:1.04rem}
+.section-toggle{width:auto;flex:1;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:white;border:0;padding:17px 19px;font-weight:700;color:var(--ink);font-size:1.04rem}
 .section-toggle:hover{background:#f8fafc}
 .section-count{font-size:.78rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.section-heading{display:flex;align-items:center;gap:10px;min-width:0;width:100%}
+.section-pick{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--accent);cursor:pointer}
+.section-toggle:focus-visible{outline:3px solid #8bb7e2;outline-offset:-3px}
 .section-content{padding:0 14px 12px}
 .item{border-top:1px solid var(--line)}
 .item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 6px;cursor:pointer;font-weight:600}
@@ -71,6 +74,19 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
 @media print{.progress-panel,.filters,.status-select{display:none}.item-row{display:block}.item-row .item{border-top:0}}
 
 @media(max-width:600px){header{padding:28px 18px}main{padding:14px 10px 40px}.section-toggle{padding:14px}.section-content{padding:0 10px 8px}}
+@media(max-width:768px){
+  header{padding:16px 16px 14px}
+  header h1{font-size:clamp(1.45rem,6vw,1.8rem);margin-bottom:7px}
+  header p{font-size:.9rem;line-height:1.35}
+  main{padding:10px 10px 40px}
+  .toolbar{position:static;top:auto;max-height:none;overflow:visible;backdrop-filter:none;padding:8px 0 10px}
+  .searchrow{gap:6px}
+  input[type=search]{min-width:0;flex:1 1 100%;padding:9px 11px}
+  .action{padding:7px 9px;font-size:.88rem}
+  .meta{font-size:.78rem;margin-top:5px;gap:6px}
+  .quiz-tools{margin-top:8px}
+  .progress-panel{padding:11px 12px;margin:4px 0 12px}
+}
 @media print{body{background:white}header{background:white;color:black;padding:10px 0}header p{color:#333}.toolbar,.action{display:none}.section{break-inside:avoid;box-shadow:none}.section-content{display:block!important}details.item{break-inside:avoid}details.item .explanation{display:block}}
 </style>
 </head>
@@ -103,13 +119,12 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
   <div class="meta"><span>La progression est conservée dans ce navigateur. Pense à exporter régulièrement un fichier de sauvegarde pour la conserver ailleurs.</span><span id="backupStatus" aria-live="polite"></span></div>
   <div class="quiz-tools">
     <button class="action" id="quizPrompt" type="button" onclick="buildQuizPrompt()">Préparer un quiz à partir de la sélection (0)</button>
-    <button class="action" id="selectVisible" type="button">Sélectionner les notions affichées</button>
     <button class="action" id="clearSelection" type="button">Effacer la sélection</button>
   </div>
   <div class="quiz-panel" id="quizPanel">
     <p>Prompt prêt à copier : il contient les notions sélectionnées et leurs explications.</p>
     <textarea id="quizPromptText" readonly aria-label="Prompt de génération du quiz"></textarea>
-    <div class="quiz-tools"><button class="action" id="copyQuizPrompt" type="button">Copier le prompt</button><button class="action" id="closeQuizPrompt" type="button">Fermer</button><span id="quizCopyStatus" aria-live="polite"></span></div>
+    <div class="quiz-tools"><button class="action" id="copyQuizPrompt" type="button">Copier le prompt du quiz</button><button class="action" id="closeQuizPrompt" type="button">Fermer</button><span id="quizCopyStatus" aria-live="polite"></span></div>
   </div>
   <div class="meta"><span id="quizWarning" role="alert"></span></div>
 </div>
@@ -128,9 +143,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
 
 <div id="sections">
     <section class="section" data-section="1">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>1. Accords dans le groupe nominal</span><span class="section-count">12 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>1. Accords dans le groupe nominal</span><span class="section-count">12 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="accord du déterminant le déterminant s’accorde avec le nom en genre et en nombre : un livre, une table, des livres, des tables.">
           <summary><span class="item-name">Accord du déterminant</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -182,9 +195,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="2">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>2. Pluriel des noms et noms composés</span><span class="section-count">17 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>2. Pluriel des noms et noms composés</span><span class="section-count">17 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="pluriel régulier en règle générale, on ajoute -s au nom : une maison, des maisons. les noms terminés par -s, -x ou -z ne changent pas au pluriel : un tapis, des tapis.">
           <summary><span class="item-name">Pluriel régulier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -256,9 +267,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="3">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>3. Déterminants et pronoms : accords et distinctions</span><span class="section-count">18 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>3. Déterminants et pronoms : accords et distinctions</span><span class="section-count">18 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="déterminants possessifs ils s’accordent avec le nom possédé, non avec le possesseur : sa voiture, leurs affaires. mon, ton, son sont employés devant un nom féminin commençant par une voyelle ou un h muet : mon amie.">
           <summary><span class="item-name">Déterminants possessifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -334,9 +343,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="4">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>4. Accord du verbe avec le sujet</span><span class="section-count">14 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>4. Accord du verbe avec le sujet</span><span class="section-count">14 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="règle générale le verbe s’accorde en personne et en nombre avec son sujet : les enfants jouent ; tu viens.">
           <summary><span class="item-name">Règle générale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -396,9 +403,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="5">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>5. Accord du participe passé</span><span class="section-count">13 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>5. Accord du participe passé</span><span class="section-count">13 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="sans auxiliaire le participe passé employé sans auxiliaire fonctionne comme un adjectif et s’accorde avec le nom : les portes fermées.">
           <summary><span class="item-name">Sans auxiliaire</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -454,9 +459,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="6">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>6. Conjugaison et terminaisons</span><span class="section-count">24 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>6. Conjugaison et terminaisons</span><span class="section-count">24 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="-é ou -er remplacer le verbe par un verbe du troisième groupe comme prendre : « j’ai mangé » → « j’ai pris » (participe passé) ; « je vais manger » → « je vais prendre » (infinitif).">
           <summary><span class="item-name">-é ou -er</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -556,9 +559,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="7">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>7. Impératif : points particuliers</span><span class="section-count">9 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>7. Impératif : points particuliers</span><span class="section-count">9 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="pas de -s avec les verbes en -er à la deuxième personne du singulier de l’impératif présent, les verbes du premier groupe ne prennent généralement pas de -s : parle, mange, regarde.">
           <summary><span class="item-name">Pas de -s avec les verbes en -er</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -598,9 +599,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="8">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>8. Homophones grammaticaux et lexicaux</span><span class="section-count">33 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>8. Homophones grammaticaux et lexicaux</span><span class="section-count">33 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="a / à « a » est le verbe avoir ; on peut le remplacer par « avait ». « à » est une préposition : il va à paris.">
           <summary><span class="item-name">a / à</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -736,9 +735,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="9">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>9. Nature des mots (classes grammaticales)</span><span class="section-count">14 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>9. Nature des mots (classes grammaticales)</span><span class="section-count">14 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="nom commun / nom propre le nom commun désigne une catégorie (ville, chien) ; le nom propre désigne une personne, un lieu ou une entité particulière et prend généralement une majuscule (lyon, marie).">
           <summary><span class="item-name">Nom commun / nom propre</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -798,9 +795,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="10">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>10. Fonctions grammaticales</span><span class="section-count">19 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>10. Fonctions grammaticales</span><span class="section-count">19 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="sujet le sujet commande l’accord du verbe. on peut souvent le repérer en demandant « qui est-ce qui ? » ou « qu’est-ce qui ? » avant le verbe.">
           <summary><span class="item-name">Sujet</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -880,9 +875,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="11">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>11. Phrase, types, formes et propositions</span><span class="section-count">22 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>11. Phrase, types, formes et propositions</span><span class="section-count">22 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="phrase simple elle contient une seule proposition, généralement organisée autour d’un seul verbe conjugué : le chat dort.">
           <summary><span class="item-name">Phrase simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -974,9 +967,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="12">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>12. Prépositions, conjonctions et liens logiques</span><span class="section-count">10 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>12. Prépositions, conjonctions et liens logiques</span><span class="section-count">10 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="préposition une préposition introduit un complément et est invariable : à, de, dans, par, pour, en, vers, avec, sans, sous, sur, chez, entre, parmi, contre.">
           <summary><span class="item-name">Préposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -1020,9 +1011,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="13">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>13. Orthographe lexicale et formation des mots</span><span class="section-count">23 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>13. Orthographe lexicale et formation des mots</span><span class="section-count">23 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="féminin régulier on forme souvent le féminin en ajoutant -e : grand/grande. l’ajout peut entraîner une modification : sportif/sportive, heureux/heureuse.">
           <summary><span class="item-name">Féminin régulier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -1118,9 +1107,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="14">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>14. Mots et accords particuliers</span><span class="section-count">15 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>14. Mots et accords particuliers</span><span class="section-count">15 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="demi placée avant le nom, demi est invariable et relié par un trait d’union : une demi-heure. placée après, elle s’accorde en genre mais reste au singulier : deux heures et demie.">
           <summary><span class="item-name">Demi</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -1184,9 +1171,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="15">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>15. Ponctuation et majuscules</span><span class="section-count">11 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>15. Ponctuation et majuscules</span><span class="section-count">11 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="point il termine une phrase déclarative ou une phrase impérative non exclamative.">
           <summary><span class="item-name">Point</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -1234,9 +1219,7 @@ footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
         </details></div>
     </section>
     <section class="section" data-section="16">
-      <button class="section-toggle" type="button" aria-expanded="false">
-        <span>16. Valeurs des temps et vocabulaire grammatical</span><span class="section-count">20 points</span>
-      </button>
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>16. Valeurs des temps et vocabulaire grammatical</span><span class="section-count">20 points</span></button></div>
       <div class="section-content">
         <details class="item" data-search="présent d’énonciation il indique ce qui se déroule au moment où l’on parle : je lis.">
           <summary><span class="item-name">Présent d’énonciation</span><span class="chevron" aria-hidden="true">⌄</span></summary>
@@ -1360,7 +1343,37 @@ function syncStatusButtons(row){row.querySelectorAll('.status-choice').forEach(b
 const rows=[...document.querySelectorAll('.item-row')];
 const quizPanel=document.getElementById('quizPanel');
 function selectedRows(){return rows.filter(row=>row.querySelector('.item-pick').checked)}
-function updateSelectionCount(){document.getElementById('quizPrompt').textContent=`Préparer un quiz à partir de la sélection (${selectedRows().length})`}
+function updateSelectionCount(){
+ document.getElementById('quizPrompt').textContent=`Préparer un quiz à partir de la sélection (${selectedRows().length})`;
+ updateSectionSelectionStates();
+}
+function updateSectionSelectionStates(){
+ sections.forEach(section=>{
+  const picks=[...section.querySelectorAll('.item-pick')];
+  const chapterPick=section.querySelector('.section-pick');
+  const selected=picks.filter(pick=>pick.checked).length;
+  chapterPick.checked=picks.length>0&&selected===picks.length;
+  chapterPick.indeterminate=selected>0&&selected<picks.length;
+ });
+}
+async function copyQuizPromptText(prompt){
+ const promptBox=document.getElementById('quizPromptText');
+ const copyStatus=document.getElementById('quizCopyStatus');
+ const copiedMessage='Prompt copié dans le presse-papiers.';
+ const errorMessage='Échec de la copie. Sélectionnez le prompt et copiez-le manuellement.';
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(prompt);
+   copyStatus.textContent=copiedMessage;
+   return;
+  }
+ }catch(err){}
+ try{
+  promptBox.focus();promptBox.select();
+  if(document.execCommand('copy')) copyStatus.textContent=copiedMessage;
+  else copyStatus.textContent=errorMessage;
+ }catch(err){copyStatus.textContent=errorMessage;}
+}
 function buildQuizPrompt(){
  const chosen=selectedRows();
  if(!chosen.length){const status=document.getElementById('quizWarning');status.textContent='Sélectionne d’abord au moins une notion à l’aide des cases à cocher, puis relance la préparation.';return;}
@@ -1392,13 +1405,17 @@ NOTIONS ET REPÈRES DE CONTENU À MAÎTRISER :
 ${list}
 
 Présente un quiz numéroté, mélangé et sans étiquettes de notions, puis un corrigé détaillé dans une seconde partie. Le quiz doit permettre de révéler les confusions et les maîtrises superficielles, pas simplement de vérifier que le cours a été appris dans l'ordre.`;
- document.getElementById('quizPromptText').value=prompt;quizPanel.hidden=false;quizPanel.style.display='block';document.getElementById('quizCopyStatus').textContent='';quizPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ const promptBox=document.getElementById('quizPromptText');
+ const copyStatus=document.getElementById('quizCopyStatus');
+ promptBox.value=prompt;
+ quizPanel.hidden=false;quizPanel.style.display='block';copyStatus.textContent='';
+ copyQuizPromptText(prompt);
+ quizPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
  }
 // Le bouton utilise aussi un gestionnaire inline pour rester fonctionnel même si un autre gestionnaire est perturbé.
-document.getElementById('selectVisible').addEventListener('click',()=>{rows.forEach(row=>{if(!row.hidden)row.querySelector('.item-pick').checked=true});updateSelectionCount()});
 document.getElementById('clearSelection').addEventListener('click',()=>{rows.forEach(row=>row.querySelector('.item-pick').checked=false);updateSelectionCount()});
 document.getElementById('closeQuizPrompt').addEventListener('click',()=>{quizPanel.style.display='none';quizPanel.hidden=true;});
-document.getElementById('copyQuizPrompt').addEventListener('click',async()=>{const t=document.getElementById('quizPromptText');try{await navigator.clipboard.writeText(t.value);document.getElementById('quizCopyStatus').textContent='Prompt copié.'}catch(e){t.focus();t.select();try{document.execCommand('copy');document.getElementById('quizCopyStatus').textContent='Prompt copié.'}catch(err){document.getElementById('quizCopyStatus').textContent='Sélectionne le texte pour le copier.'}}});
+document.getElementById('copyQuizPrompt').addEventListener('click',()=>copyQuizPromptText(document.getElementById('quizPromptText').value));
 const statusKey='referentiel-grammaire-5e-statuts-v3';
 const previousStatusKey='referentiel-grammaire-5e-statuts-v2';
 const legacyKey='referentiel-grammaire-5e-maitrise-v1';
@@ -1476,25 +1493,43 @@ function filterItems(){
    if(show){count++;visible++}
   });
   section.hidden=count===0;
-  if((q||chosen!=='tous')&&count)section.querySelector('.section-content').style.display='block';
-  else section.querySelector('.section-content').style.display='';
+  const sectionButton=section.querySelector('.section-toggle'),sectionContent=section.querySelector('.section-content');
+  const filtering=Boolean(q||chosen!=='tous');
+  if(filtering&&count){
+   if(sectionButton.getAttribute('aria-expanded')!=='true')section.dataset.filterExpanded='true';
+   sectionButton.setAttribute('aria-expanded','true');sectionContent.style.display='block';
+  }else if(!filtering&&section.dataset.filterExpanded==='true'){
+   section.dataset.filterExpanded='';sectionButton.setAttribute('aria-expanded','false');sectionContent.style.display='none';
+  }
  });
  document.getElementById('empty').style.display=visible?'none':'block';
  document.getElementById('results').textContent=(q||chosen!=='tous')?`${visible} notion(s) affichée(s)`:'Affichage complet';
 }
 search.addEventListener('input',filterItems);statusFilter.addEventListener('change',filterItems);
 document.getElementById('openAll').addEventListener('click',()=>{
- sections.forEach(s=>{if(!s.hidden)s.querySelector('.section-content').style.display='block'});
+ sections.forEach(s=>{s.dataset.filterExpanded='';if(!s.hidden)s.querySelector('.section-content').style.display='block'});
  items.forEach(i=>{if(!i.closest('.item-row').hidden)i.open=true});
  sections.forEach(s=>{if(!s.hidden)s.querySelector('.section-toggle').setAttribute('aria-expanded','true')});
 });
 document.getElementById('closeAll').addEventListener('click',()=>{
  items.forEach(i=>i.open=false);
- sections.forEach(s=>{s.querySelector('.section-content').style.display='';s.querySelector('.section-toggle').setAttribute('aria-expanded','false')});
+ sections.forEach(s=>{s.dataset.filterExpanded='';s.querySelector('.section-content').style.display='none';s.querySelector('.section-toggle').setAttribute('aria-expanded','false')});
 });
 sections.forEach(s=>{
- const btn=s.querySelector('.section-toggle'),content=s.querySelector('.section-content');
- btn.addEventListener('click',()=>{const expanded=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!expanded));content.style.display=expanded?'none':'block'});
+ const btn=s.querySelector('.section-toggle'),content=s.querySelector('.section-content'),chapterPick=s.querySelector('.section-pick');
+ const toggleSection=()=>{s.dataset.filterExpanded='';const expanded=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!expanded));content.style.display=expanded?'none':'block'};
+ // Les chapitres commencent tous repliés, indépendamment du style par défaut du navigateur.
+ s.querySelectorAll('details.item').forEach(item=>{item.open=false});
+ content.style.display='none';btn.setAttribute('aria-expanded','false');
+ btn.addEventListener('click',toggleSection);
+ chapterPick.setAttribute('aria-label','Sélectionner toutes les notions du chapitre '+(s.querySelector('.section-toggle > span:first-child')?.textContent.trim()||''));
+ chapterPick.addEventListener('click',event=>event.stopPropagation());
+ chapterPick.addEventListener('keydown',event=>event.stopPropagation());
+ chapterPick.addEventListener('change',()=>{
+  const checked=chapterPick.checked;
+  s.querySelectorAll('.item-pick').forEach(pick=>{pick.checked=checked});
+  updateSelectionCount();
+ });
 });
 document.getElementById('resetProgress').addEventListener('click',()=>{
  if(!confirm('Réinitialiser tous les états des notions ?'))return;
@@ -1503,5 +1538,6 @@ document.getElementById('resetProgress').addEventListener('click',()=>{
 });
 updateProgress();filterItems();
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
