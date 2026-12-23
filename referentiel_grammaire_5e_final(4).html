@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Référentiel de grammaire et d’orthographe – Fin de 5e</title>
+<style>
+:root{--ink:#202a36;--muted:#667085;--line:#e4e8ee;--paper:#f5f7fa;--accent:#315c8c;--soft:#eaf1f8;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#172b43;color:white;padding:36px 22px 30px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;margin:0 0 12px}
+header p{max-width:760px;margin:0;color:#d9e3ef}
+main{padding:22px 18px 60px}
+.toolbar{position:sticky;top:0;z-index:5;background:rgba(245,247,250,.96);backdrop-filter:blur(8px);padding:12px 0 16px}
+.toolbar{max-height:100vh;overflow-y:auto}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+input[type=search]{flex:1;min-width:220px;border:1px solid #cbd3dd;border-radius:10px;padding:12px 14px;font:inherit;background:white}
+button{font:inherit;cursor:pointer}
+.action{border:1px solid #cbd3dd;background:white;border-radius:10px;padding:10px 13px;color:var(--ink)}
+.action:hover{background:var(--soft)}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.9rem;margin-top:9px;flex-wrap:wrap}
+.section{background:white;border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden;box-shadow:0 2px 8px #172b4308}
+.section-toggle{width:auto;flex:1;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:white;border:0;padding:17px 19px;font-weight:700;color:var(--ink);font-size:1.04rem}
+.section-toggle:hover{background:#f8fafc}
+.section-count{font-size:.78rem;color:var(--muted);font-weight:500;white-space:nowrap}
+.section-heading{display:flex;align-items:center;gap:10px;min-width:0;width:100%}
+.section-pick{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--accent);cursor:pointer}
+.section-toggle:focus-visible{outline:3px solid #8bb7e2;outline-offset:-3px}
+.section-content{padding:0 14px 12px}
+.item{border-top:1px solid var(--line)}
+.item summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 6px;cursor:pointer;font-weight:600}
+.item summary::-webkit-details-marker{display:none}
+.item summary:hover .item-name{color:var(--accent)}
+.chevron{color:var(--muted);font-size:1.2rem;transition:transform .15s}
+.item[open] .chevron{transform:rotate(180deg)}
+.explanation{padding:0 30px 14px 6px;color:#465363;max-width:850px}
+.empty{display:none;text-align:center;padding:35px;color:var(--muted)}
+footer{color:var(--muted);font-size:.88rem;margin:25px 2px 0}
+
+.progress-panel{background:white;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:4px 0 18px;box-shadow:0 2px 8px #172b4308}
+.progress-top,.progress-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.progress-top strong{display:block;font-size:1.02rem}
+#progress-label{display:block;color:var(--muted);font-size:.88rem;margin-top:2px}
+.progress-track{height:11px;background:#e8edf3;border-radius:99px;overflow:hidden;margin:13px 0 8px}
+.progress-fill{height:100%;width:0;background:#39805c;border-radius:99px;transition:width .2s ease}
+.progress-bottom{font-size:.83rem;color:var(--muted)}
+#progress-percent{font-weight:700;color:var(--ink)}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.filters label{font-size:.9rem;color:var(--muted);font-weight:600}
+.filters select,.status-select{font:inherit;border:1px solid #cbd3dd;border-radius:9px;background:white;color:var(--ink);padding:8px 10px}
+.item-row{display:flex;align-items:flex-start;gap:12px;border-top:1px solid var(--line);padding:0 4px}
+/* display:flex écrase le display:none natif de l’attribut hidden : on le rétablit explicitement pour le filtrage. */
+.item-row[hidden],.section[hidden]{display:none!important}
+.item-row .item{border:0;flex:1;min-width:0}
+.status-select{display:none}
+.status-buttons{display:flex;flex:0 0 310px;flex-wrap:wrap;gap:4px;padding:8px 0;align-content:flex-start}
+.status-choice{border:1px solid #cbd3dd;background:#fff;color:#344054;border-radius:7px;padding:5px 7px;font-size:.72rem;line-height:1.2;cursor:pointer}
+.status-choice[aria-pressed="true"]{background:#e8f0f8;border-color:#315c8c;color:#173b61;font-weight:700;box-shadow:inset 0 0 0 1px #315c8c}
+.status-choice[data-value="maitrise"][aria-pressed="true"]{background:#e7f4ec;border-color:#39805c;color:#216342}
+.status-choice[data-value="travailler"][aria-pressed="true"]{background:#fff0eb;border-color:#b65b42;color:#8e3824}
+.item-pick{margin:17px 3px 0 0;width:17px;height:17px;flex:0 0 auto;cursor:pointer}
+.item-row .item{order:2}.item-pick{order:0}.status-buttons{order:1}
+.quiz-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.quiz-panel{display:none;background:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.quiz-panel textarea{width:100%;min-height:210px;border:1px solid #cbd3dd;border-radius:8px;padding:10px;font:14px/1.45 system-ui;resize:vertical}
+.quiz-panel p{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+@media(max-width:760px){.item-row{flex-wrap:wrap;gap:5px}.item-pick{margin-top:17px}.status-buttons{order:2;flex:1 1 100%;padding:0 0 8px 25px}.item-row .item{order:1;flex:1 1 calc(100% - 35px)}.status-choice{font-size:.7rem;padding:5px 6px}}
+@media print{.progress-panel,.filters,.status-buttons,.item-pick,.quiz-tools,.quiz-panel{display:none!important}.item-row{display:block}.item-row .item{border-top:0}}
+.item summary{padding:12px 6px}
+.item-row[data-status="maitrise"] .item-name{color:#28704b}
+.item-row[data-status="travailler"] .item-name{color:#a34b36}
+@media print{.progress-panel,.filters,.status-select{display:none}.item-row{display:block}.item-row .item{border-top:0}}
+
+@media(max-width:600px){header{padding:28px 18px}main{padding:14px 10px 40px}.section-toggle{padding:14px}.section-content{padding:0 10px 8px}}
+@media(max-width:768px){
+  header{padding:16px 16px 14px}
+  header h1{font-size:clamp(1.45rem,6vw,1.8rem);margin-bottom:7px}
+  header p{font-size:.9rem;line-height:1.35}
+  main{padding:10px 10px 40px}
+  .toolbar{position:static;top:auto;max-height:none;overflow:visible;backdrop-filter:none;padding:8px 0 10px}
+  .searchrow{gap:6px}
+  input[type=search]{min-width:0;flex:1 1 100%;padding:9px 11px}
+  .action{padding:7px 9px;font-size:.88rem}
+  .meta{font-size:.78rem;margin-top:5px;gap:6px}
+  .quiz-tools{margin-top:8px}
+  .progress-panel{padding:11px 12px;margin:4px 0 12px}
+}
+@media print{body{background:white}header{background:white;color:black;padding:10px 0}header p{color:#333}.toolbar,.action{display:none}.section{break-inside:avoid;box-shadow:none}.section-content{display:block!important}details.item{break-inside:avoid}details.item .explanation{display:block}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Grammaire et orthographe française</h1>
+<p>Référentiel de révision – fin de 5e et préparation à un concours. Chaque notion possède une explication courte, des exemples ou un point de vigilance. Ouvrir les rubriques pour consulter les règles.</p>
+</div></header>
+<main class="wrap">
+<div class="toolbar">
+  <div class="searchrow">
+    <input id="search" type="search" placeholder="Rechercher une règle, un mot, un exemple…" aria-label="Rechercher dans les règles">
+    <button class="action" id="openAll" type="button">Tout déplier</button>
+    <button class="action" id="closeAll" type="button">Tout replier</button>
+    <button class="action" id="exportBackup" type="button">Exporter ma sauvegarde</button>
+    <button class="action" id="importBackup" type="button">Importer une sauvegarde</button>
+    <input id="backupFile" type="file" accept=".json,application/json" hidden>
+    <button class="action" type="button" onclick="window.print()">Imprimer</button>
+  </div>
+  <div class="filters">
+    <label for="statusFilter">Afficher :</label>
+    <select id="statusFilter" aria-label="Filtrer les notions selon leur état">
+      <option value="tous">Tous les états</option>
+      <option value="apprendre">À apprendre</option>
+      <option value="travailler">À travailler</option>
+      <option value="maitrise">Maîtrisé</option>
+    </select>
+  </div>
+  <div class="meta"><span>274 points de grammaire et d’orthographe</span><span id="results" aria-live="polite">Affichage complet</span></div>
+  <div class="meta"><span>La progression est conservée dans ce navigateur. Pense à exporter régulièrement un fichier de sauvegarde pour la conserver ailleurs.</span><span id="backupStatus" aria-live="polite"></span></div>
+  <div class="quiz-tools">
+    <button class="action" id="quizPrompt" type="button" onclick="buildQuizPrompt()">Préparer un quiz à partir de la sélection (0)</button>
+    <button class="action" id="clearSelection" type="button">Effacer la sélection</button>
+  </div>
+  <div class="quiz-panel" id="quizPanel">
+    <p>Prompt prêt à copier : il contient les notions sélectionnées et leurs explications.</p>
+    <textarea id="quizPromptText" readonly aria-label="Prompt de génération du quiz"></textarea>
+    <div class="quiz-tools"><button class="action" id="copyQuizPrompt" type="button">Copier le prompt du quiz</button><button class="action" id="closeQuizPrompt" type="button">Fermer</button><span id="quizCopyStatus" aria-live="polite"></span></div>
+  </div>
+  <div class="meta"><span id="quizWarning" role="alert"></span></div>
+</div>
+
+<div class="progress-panel" aria-live="polite">
+  <div class="progress-top">
+    <div><strong>Ma progression</strong><span id="progress-label">0 / 0 règle maîtrisée</span></div>
+    <button class="action" id="resetProgress" type="button">Réinitialiser</button>
+  </div>
+  <div class="progress-track" role="progressbar" aria-label="Progression des règles maîtrisées"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressbar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-bottom"><span id="progress-percent">0 %</span><span id="remaining-label">Toutes les règles restent à travailler.</span></div>
+</div>
+
+<div id="sections">
+    <section class="section" data-section="1">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>1. Accords dans le groupe nominal</span><span class="section-count">12 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="accord du déterminant le déterminant s’accorde avec le nom en genre et en nombre : un livre, une table, des livres, des tables.">
+          <summary><span class="item-name">Accord du déterminant</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le déterminant s’accorde avec le nom en genre et en nombre : un livre, une table, des livres, des tables.</div>
+        </details>
+        <details class="item" data-search="accord de l’adjectif épithète l’adjectif épithète s’accorde avec le nom qu’il qualifie : des maisons anciennes. il peut être placé avant ou après le nom.">
+          <summary><span class="item-name">Accord de l’adjectif épithète</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’adjectif épithète s’accorde avec le nom qu’il qualifie : des maisons anciennes. Il peut être placé avant ou après le nom.</div>
+        </details>
+        <details class="item" data-search="accord de l’adjectif attribut du sujet l’adjectif attribut s’accorde avec le sujet, généralement après un verbe d’état : elles semblent heureuses.">
+          <summary><span class="item-name">Accord de l’adjectif attribut du sujet</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’adjectif attribut s’accorde avec le sujet, généralement après un verbe d’état : elles semblent heureuses.</div>
+        </details>
+        <details class="item" data-search="accord de l’attribut du cod l’attribut du cod s’accorde avec le cod auquel il se rapporte : je trouve ces exercices difficiles.">
+          <summary><span class="item-name">Accord de l’attribut du COD</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’attribut du COD s’accorde avec le COD auquel il se rapporte : je trouve ces exercices difficiles.</div>
+        </details>
+        <details class="item" data-search="plusieurs noms pour un adjectif quand un adjectif qualifie plusieurs noms coordonnés, il se met généralement au pluriel. avec des noms de genres différents, le masculin l’emporte : une robe et un manteau noirs.">
+          <summary><span class="item-name">Plusieurs noms pour un adjectif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Quand un adjectif qualifie plusieurs noms coordonnés, il se met généralement au pluriel. Avec des noms de genres différents, le masculin l’emporte : une robe et un manteau noirs.</div>
+        </details>
+        <details class="item" data-search="adjectifs de couleur simples les adjectifs de couleur simples s’accordent : des robes bleues, des murs blancs. attention aux couleurs employées comme noms.">
+          <summary><span class="item-name">Adjectifs de couleur simples</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les adjectifs de couleur simples s’accordent : des robes bleues, des murs blancs. Attention aux couleurs employées comme noms.</div>
+        </details>
+        <details class="item" data-search="couleurs issues de noms les noms employés comme couleurs sont généralement invariables : des chaussures marron, des tissus orange. exceptions traditionnelles à connaître : rose, mauve, pourpre, écarlate, fauve, incarnat, qui s’accordent.">
+          <summary><span class="item-name">Couleurs issues de noms</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les noms employés comme couleurs sont généralement invariables : des chaussures marron, des tissus orange. Exceptions traditionnelles à connaître : rose, mauve, pourpre, écarlate, fauve, incarnat, qui s’accordent.</div>
+        </details>
+        <details class="item" data-search="couleurs composées une couleur formée de plusieurs mots est généralement invariable : des yeux bleu clair, des rideaux vert foncé. deux adjectifs de couleur unis pour désigner une nuance sont également invariables : des tissus bleu-vert.">
+          <summary><span class="item-name">Couleurs composées</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une couleur formée de plusieurs mots est généralement invariable : des yeux bleu clair, des rideaux vert foncé. Deux adjectifs de couleur unis pour désigner une nuance sont également invariables : des tissus bleu-vert.</div>
+        </details>
+        <details class="item" data-search="adjectifs de nationalité employé comme adjectif, le nom de nationalité prend une minuscule et s’accorde : une écrivaine française. employé comme nom désignant une personne, il prend une majuscule : une française.">
+          <summary><span class="item-name">Adjectifs de nationalité</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Employé comme adjectif, le nom de nationalité prend une minuscule et s’accorde : une écrivaine française. Employé comme nom désignant une personne, il prend une majuscule : une Française.</div>
+        </details>
+        <details class="item" data-search="adjectif numéral ordinal les ordinaux s’accordent comme des adjectifs : les premières places, le troisième chapitre.">
+          <summary><span class="item-name">Adjectif numéral ordinal</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les ordinaux s’accordent comme des adjectifs : les premières places, le troisième chapitre.</div>
+        </details>
+        <details class="item" data-search="participe passé employé comme adjectif employé sans auxiliaire, le participe passé se comporte comme un adjectif et s’accorde avec le nom : des fenêtres ouvertes.">
+          <summary><span class="item-name">Participe passé employé comme adjectif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Employé sans auxiliaire, le participe passé se comporte comme un adjectif et s’accorde avec le nom : des fenêtres ouvertes.</div>
+        </details>
+        <details class="item" data-search="noms collectifs un nom collectif est singulier, mais son complément peut influencer le sens : une foule de spectateurs. l’accord du verbe dépend de la construction et du sens ; il faut identifier le véritable sujet.">
+          <summary><span class="item-name">Noms collectifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un nom collectif est singulier, mais son complément peut influencer le sens : une foule de spectateurs. L’accord du verbe dépend de la construction et du sens ; il faut identifier le véritable sujet.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="2">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>2. Pluriel des noms et noms composés</span><span class="section-count">17 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="pluriel régulier en règle générale, on ajoute -s au nom : une maison, des maisons. les noms terminés par -s, -x ou -z ne changent pas au pluriel : un tapis, des tapis.">
+          <summary><span class="item-name">Pluriel régulier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">En règle générale, on ajoute -s au nom : une maison, des maisons. Les noms terminés par -s, -x ou -z ne changent pas au pluriel : un tapis, des tapis.</div>
+        </details>
+        <details class="item" data-search="noms en -au, -eau, -eu ils prennent généralement -x : un tuyau, des tuyaux ; un bateau, des bateaux ; un jeu, des jeux. exceptions : des landaus, des pneus, des bleus, etc.">
+          <summary><span class="item-name">Noms en -au, -eau, -eu</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils prennent généralement -x : un tuyau, des tuyaux ; un bateau, des bateaux ; un jeu, des jeux. Exceptions : des landaus, des pneus, des bleus, etc.</div>
+        </details>
+        <details class="item" data-search="noms en -al ils font généralement leur pluriel en -aux : un cheval, des chevaux. il existe des exceptions en -als : des bals, des carnavals, des festivals, etc.">
+          <summary><span class="item-name">Noms en -al</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils font généralement leur pluriel en -aux : un cheval, des chevaux. Il existe des exceptions en -als : des bals, des carnavals, des festivals, etc.</div>
+        </details>
+        <details class="item" data-search="noms en -ail ils prennent généralement -s : des détails, des éventails. quelques noms font -aux : travaux, vitraux, coraux, émaux, etc.">
+          <summary><span class="item-name">Noms en -ail</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils prennent généralement -s : des détails, des éventails. Quelques noms font -aux : travaux, vitraux, coraux, émaux, etc.</div>
+        </details>
+        <details class="item" data-search="noms en -ou la plupart prennent -s : des clous. sept noms prennent traditionnellement -x : bijoux, cailloux, choux, genoux, hiboux, joujoux, poux.">
+          <summary><span class="item-name">Noms en -ou</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La plupart prennent -s : des clous. Sept noms prennent traditionnellement -x : bijoux, cailloux, choux, genoux, hiboux, joujoux, poux.</div>
+        </details>
+        <details class="item" data-search="noms d’origine étrangère le pluriel français en -s est fréquent, mais certains pluriels étrangers sont conservés selon l’usage et les dictionnaires. vérifier les formes lexicalisées : des scénarios, des médias, etc.">
+          <summary><span class="item-name">Noms d’origine étrangère</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le pluriel français en -s est fréquent, mais certains pluriels étrangers sont conservés selon l’usage et les dictionnaires. Vérifier les formes lexicalisées : des scénarios, des médias, etc.</div>
+        </details>
+        <details class="item" data-search="noms propres les noms de personnes restent généralement invariables au pluriel lorsqu’ils désignent plusieurs membres d’une même famille : les dupont. certains noms historiques ou artistiques peuvent prendre -s selon le sens.">
+          <summary><span class="item-name">Noms propres</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les noms de personnes restent généralement invariables au pluriel lorsqu’ils désignent plusieurs membres d’une même famille : les Dupont. Certains noms historiques ou artistiques peuvent prendre -s selon le sens.</div>
+        </details>
+        <details class="item" data-search="noms composés : principe le pluriel dépend de la nature et du rôle des éléments. il faut analyser chaque élément : nom, adjectif, verbe, adverbe ou préposition. les règles comportent des exceptions et des rectifications d’usage.">
+          <summary><span class="item-name">Noms composés : principe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le pluriel dépend de la nature et du rôle des éléments. Il faut analyser chaque élément : nom, adjectif, verbe, adverbe ou préposition. Les règles comportent des exceptions et des rectifications d’usage.</div>
+        </details>
+        <details class="item" data-search="nom + adjectif en général, les deux éléments variables prennent la marque du pluriel : un coffre-fort, des coffres-forts ; un grand-père, des grands-pères.">
+          <summary><span class="item-name">Nom + adjectif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">En général, les deux éléments variables prennent la marque du pluriel : un coffre-fort, des coffres-forts ; un grand-père, des grands-pères.</div>
+        </details>
+        <details class="item" data-search="nom + préposition + nom le premier nom varie généralement et le complément peut rester au singulier ou varier selon le sens : un chef-d’œuvre, des chefs-d’œuvre ; un arc-en-ciel, des arcs-en-ciel.">
+          <summary><span class="item-name">Nom + préposition + nom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le premier nom varie généralement et le complément peut rester au singulier ou varier selon le sens : un chef-d’œuvre, des chefs-d’œuvre ; un arc-en-ciel, des arcs-en-ciel.</div>
+        </details>
+        <details class="item" data-search="verbe + nom le verbe reste invariable ; le nom varie selon le sens : un porte-clé, des porte-clés ; un tire-bouchon, des tire-bouchons.">
+          <summary><span class="item-name">Verbe + nom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe reste invariable ; le nom varie selon le sens : un porte-clé, des porte-clés ; un tire-bouchon, des tire-bouchons.</div>
+        </details>
+        <details class="item" data-search="adverbe ou préposition + nom l’adverbe ou la préposition reste invariable ; le nom varie généralement : un après-midi, des après-midi (usage traditionnel invariable, mais après-midis est admis), un sans-abri, des sans-abri.">
+          <summary><span class="item-name">Adverbe ou préposition + nom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’adverbe ou la préposition reste invariable ; le nom varie généralement : un après-midi, des après-midi (usage traditionnel invariable, mais après-midis est admis), un sans-abri, des sans-abri.</div>
+        </details>
+        <details class="item" data-search="mots composés avec trait d’union le trait d’union ne suffit pas à déterminer le pluriel. il faut examiner la construction du mot et consulter le dictionnaire en cas de doute.">
+          <summary><span class="item-name">Mots composés avec trait d’union</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le trait d’union ne suffit pas à déterminer le pluriel. Il faut examiner la construction du mot et consulter le dictionnaire en cas de doute.</div>
+        </details>
+        <details class="item" data-search="jours de la semaine les noms des jours prennent un -s au pluriel : les lundis. dans « tous les lundi et jeudi », l’accord dépend de la construction ; écrire les jours au pluriel lorsqu’ils désignent des occurrences répétées.">
+          <summary><span class="item-name">Jours de la semaine</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les noms des jours prennent un -s au pluriel : les lundis. Dans « tous les lundi et jeudi », l’accord dépend de la construction ; écrire les jours au pluriel lorsqu’ils désignent des occurrences répétées.</div>
+        </details>
+        <details class="item" data-search="unités de mesure le symbole d’une unité est invariable : 5 kg, 3 km. le nom écrit en toutes lettres prend normalement le pluriel : cinq kilogrammes.">
+          <summary><span class="item-name">Unités de mesure</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le symbole d’une unité est invariable : 5 kg, 3 km. Le nom écrit en toutes lettres prend normalement le pluriel : cinq kilogrammes.</div>
+        </details>
+        <details class="item" data-search="numéraux cardinaux les déterminants numéraux sont généralement invariables : quatre élèves, vingt livres. vingt et cent prennent un -s lorsqu’ils sont multipliés et ne sont pas suivis d’un autre numéral : quatre-vingts, trois cents, mais quatre-vingt-deux, trois cent dix.">
+          <summary><span class="item-name">Numéraux cardinaux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les déterminants numéraux sont généralement invariables : quatre élèves, vingt livres. Vingt et cent prennent un -s lorsqu’ils sont multipliés et ne sont pas suivis d’un autre numéral : quatre-vingts, trois cents, mais quatre-vingt-deux, trois cent dix.</div>
+        </details>
+        <details class="item" data-search="mille, million, milliard mille est invariable : trois mille personnes. million et milliard sont des noms et prennent la marque du pluriel : deux millions.">
+          <summary><span class="item-name">Mille, million, milliard</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Mille est invariable : trois mille personnes. Million et milliard sont des noms et prennent la marque du pluriel : deux millions.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="3">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>3. Déterminants et pronoms : accords et distinctions</span><span class="section-count">18 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="déterminants possessifs ils s’accordent avec le nom possédé, non avec le possesseur : sa voiture, leurs affaires. mon, ton, son sont employés devant un nom féminin commençant par une voyelle ou un h muet : mon amie.">
+          <summary><span class="item-name">Déterminants possessifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils s’accordent avec le nom possédé, non avec le possesseur : sa voiture, leurs affaires. Mon, ton, son sont employés devant un nom féminin commençant par une voyelle ou un h muet : mon amie.</div>
+        </details>
+        <details class="item" data-search="déterminants démonstratifs ce, cet, cette, ces s’accordent avec le nom : ce garçon, cet arbre, cette maison, ces arbres.">
+          <summary><span class="item-name">Déterminants démonstratifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ce, cet, cette, ces s’accordent avec le nom : ce garçon, cet arbre, cette maison, ces arbres.</div>
+        </details>
+        <details class="item" data-search="déterminants indéfinis chaque est toujours singulier ; plusieurs est pluriel ; certains, différents, quelques s’accordent avec le nom. aucun est généralement singulier, mais peut être pluriel dans certains emplois.">
+          <summary><span class="item-name">Déterminants indéfinis</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Chaque est toujours singulier ; plusieurs est pluriel ; certains, différents, quelques s’accordent avec le nom. Aucun est généralement singulier, mais peut être pluriel dans certains emplois.</div>
+        </details>
+        <details class="item" data-search="pronoms personnels les pronoms personnels varient selon la personne, le genre, le nombre et la fonction : il, elle, eux, les, leur, lui. il faut distinguer leur fonction de leur forme.">
+          <summary><span class="item-name">Pronoms personnels</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les pronoms personnels varient selon la personne, le genre, le nombre et la fonction : il, elle, eux, les, leur, lui. Il faut distinguer leur fonction de leur forme.</div>
+        </details>
+        <details class="item" data-search="pronoms démonstratifs celui, celle, ceux, celles s’accordent avec le nom remplacé. celui-ci et celui-là prennent également les marques du genre et du nombre.">
+          <summary><span class="item-name">Pronoms démonstratifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Celui, celle, ceux, celles s’accordent avec le nom remplacé. Celui-ci et celui-là prennent également les marques du genre et du nombre.</div>
+        </details>
+        <details class="item" data-search="pronoms possessifs le mien, la mienne, les miens, les miennes s’accordent avec l’objet possédé, pas avec le possesseur.">
+          <summary><span class="item-name">Pronoms possessifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le mien, la mienne, les miens, les miennes s’accordent avec l’objet possédé, pas avec le possesseur.</div>
+        </details>
+        <details class="item" data-search="pronoms relatifs qui, que, quoi, dont, où, lequel et leurs formes composées introduisent une relative. le pronom relatif a une fonction dans la subordonnée et renvoie à un antécédent.">
+          <summary><span class="item-name">Pronoms relatifs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Qui, que, quoi, dont, où, lequel et leurs formes composées introduisent une relative. Le pronom relatif a une fonction dans la subordonnée et renvoie à un antécédent.</div>
+        </details>
+        <details class="item" data-search="tout : déterminant devant un nom, tout s’accorde : tout enfant, toute personne, tous les jours, toutes les semaines.">
+          <summary><span class="item-name">Tout : déterminant</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Devant un nom, tout s’accorde : tout enfant, toute personne, tous les jours, toutes les semaines.</div>
+        </details>
+        <details class="item" data-search="tout : pronom employé comme pronom, tout varie selon ce qu’il représente : tout est prêt ; tous sont venus ; toutes ont répondu.">
+          <summary><span class="item-name">Tout : pronom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Employé comme pronom, tout varie selon ce qu’il représente : tout est prêt ; tous sont venus ; toutes ont répondu.</div>
+        </details>
+        <details class="item" data-search="tout : adverbe adverbe au sens de « entièrement », tout est généralement invariable : ils sont tout étonnés. il s’accorde toutefois devant un adjectif féminin commençant par une consonne ou un h aspiré : elles sont toutes honteuses / tout étonnées.">
+          <summary><span class="item-name">Tout : adverbe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Adverbe au sens de « entièrement », tout est généralement invariable : ils sont tout étonnés. Il s’accorde toutefois devant un adjectif féminin commençant par une consonne ou un h aspiré : elles sont toutes honteuses / tout étonnées.</div>
+        </details>
+        <details class="item" data-search="même déterminant ou pronom, même s’accorde : les mêmes idées, eux-mêmes. adverbe au sens de « également », il est invariable : même les enfants le savent.">
+          <summary><span class="item-name">Même</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Déterminant ou pronom, même s’accorde : les mêmes idées, eux-mêmes. Adverbe au sens de « également », il est invariable : même les enfants le savent.</div>
+        </details>
+        <details class="item" data-search="quelque / quelques déterminant devant un nom, quelque s’accorde : quelques élèves. adverbe devant un adjectif numéral, il signifie « environ » et reste invariable : quelque vingt personnes.">
+          <summary><span class="item-name">Quelque / quelques</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Déterminant devant un nom, quelque s’accorde : quelques élèves. Adverbe devant un adjectif numéral, il signifie « environ » et reste invariable : quelque vingt personnes.</div>
+        </details>
+        <details class="item" data-search="quel que dans « quel que soit », quel s’accorde avec le nom et que est séparé : quelle que soit la réponse, quels que soient les résultats.">
+          <summary><span class="item-name">Quel que</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans « quel que soit », quel s’accorde avec le nom et que est séparé : quelle que soit la réponse, quels que soient les résultats.</div>
+        </details>
+        <details class="item" data-search="leur / leurs déterminant possessif, leur s’accorde avec le nom : leur maison, leurs maisons. pronom personnel complément, leur est invariable : je leur parle.">
+          <summary><span class="item-name">Leur / leurs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Déterminant possessif, leur s’accorde avec le nom : leur maison, leurs maisons. Pronom personnel complément, leur est invariable : je leur parle.</div>
+        </details>
+        <details class="item" data-search="aucun aucun est généralement au singulier : aucun élève. il prend le pluriel devant certains noms qui s’emploient surtout au pluriel ou lorsque le sens l’exige : aucuns frais.">
+          <summary><span class="item-name">Aucun</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Aucun est généralement au singulier : aucun élève. Il prend le pluriel devant certains noms qui s’emploient surtout au pluriel ou lorsque le sens l’exige : aucuns frais.</div>
+        </details>
+        <details class="item" data-search="chaque / chacun chaque est déterminant singulier devant un nom ; chacun est un pronom singulier : chaque élève travaille ; chacun travaille.">
+          <summary><span class="item-name">Chaque / chacun</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Chaque est déterminant singulier devant un nom ; chacun est un pronom singulier : chaque élève travaille ; chacun travaille.</div>
+        </details>
+        <details class="item" data-search="quelconque placée après le nom, la forme quelconque s’accorde : des idées quelconques. au pluriel, on écrit quelconques.">
+          <summary><span class="item-name">Quelconque</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Placée après le nom, la forme quelconque s’accorde : des idées quelconques. Au pluriel, on écrit quelconques.</div>
+        </details>
+        <details class="item" data-search="nul déterminant, nul s’accorde avec le nom et signifie « aucun » : nulle difficulté. dans « nul n’est censé ignorer la loi », nul est un pronom masculin singulier.">
+          <summary><span class="item-name">Nul</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Déterminant, nul s’accorde avec le nom et signifie « aucun » : nulle difficulté. Dans « nul n’est censé ignorer la loi », nul est un pronom masculin singulier.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="4">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>4. Accord du verbe avec le sujet</span><span class="section-count">14 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="règle générale le verbe s’accorde en personne et en nombre avec son sujet : les enfants jouent ; tu viens.">
+          <summary><span class="item-name">Règle générale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe s’accorde en personne et en nombre avec son sujet : les enfants jouent ; tu viens.</div>
+        </details>
+        <details class="item" data-search="sujet inversé le sujet peut être placé après le verbe, notamment dans une question ou une phrase littéraire : où vont les enfants ? le verbe s’accorde avec ce sujet.">
+          <summary><span class="item-name">Sujet inversé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le sujet peut être placé après le verbe, notamment dans une question ou une phrase littéraire : où vont les enfants ? Le verbe s’accorde avec ce sujet.</div>
+        </details>
+        <details class="item" data-search="sujet éloigné un complément peut séparer le sujet du verbe sans modifier l’accord : les élèves de cette classe travaillent.">
+          <summary><span class="item-name">Sujet éloigné</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un complément peut séparer le sujet du verbe sans modifier l’accord : les élèves de cette classe travaillent.</div>
+        </details>
+        <details class="item" data-search="plusieurs sujets avec plusieurs sujets coordonnés par et, le verbe est généralement au pluriel : paul et léa arrivent.">
+          <summary><span class="item-name">Plusieurs sujets</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec plusieurs sujets coordonnés par et, le verbe est généralement au pluriel : Paul et Léa arrivent.</div>
+        </details>
+        <details class="item" data-search="sujets de personnes différentes la première personne l’emporte sur la deuxième et la troisième ; la deuxième l’emporte sur la troisième : toi et moi partirons ; toi et lui partirez.">
+          <summary><span class="item-name">Sujets de personnes différentes</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La première personne l’emporte sur la deuxième et la troisième ; la deuxième l’emporte sur la troisième : toi et moi partirons ; toi et lui partirez.</div>
+        </details>
+        <details class="item" data-search="sujet introduit par qui le verbe de la relative s’accorde avec l’antécédent de qui : c’est moi qui ai raison ; les personnes qui arrivent.">
+          <summary><span class="item-name">Sujet introduit par qui</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe de la relative s’accorde avec l’antécédent de qui : c’est moi qui ai raison ; les personnes qui arrivent.</div>
+        </details>
+        <details class="item" data-search="chacun, personne, tout le monde ces sujets sont grammaticalement singuliers : chacun sait ; personne ne répond ; tout le monde est là.">
+          <summary><span class="item-name">Chacun, personne, tout le monde</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ces sujets sont grammaticalement singuliers : chacun sait ; personne ne répond ; tout le monde est là.</div>
+        </details>
+        <details class="item" data-search="la plupart la plupart entraîne généralement le pluriel : la plupart des élèves ont compris. avec la plupart de + nom, l’accord se fait généralement au pluriel.">
+          <summary><span class="item-name">La plupart</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La plupart entraîne généralement le pluriel : la plupart des élèves ont compris. Avec la plupart de + nom, l’accord se fait généralement au pluriel.</div>
+        </details>
+        <details class="item" data-search="beaucoup, peu, combien le verbe s’accorde avec le complément ou le référent : beaucoup sont venus ; peu de personnes connaissent la réponse.">
+          <summary><span class="item-name">Beaucoup, peu, combien</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe s’accorde avec le complément ou le référent : beaucoup sont venus ; peu de personnes connaissent la réponse.</div>
+        </details>
+        <details class="item" data-search="plus d’un / moins de deux plus d’un entraîne généralement le singulier : plus d’un élève a répondu. moins de deux entraîne le pluriel : moins de deux heures se sont écoulées.">
+          <summary><span class="item-name">Plus d’un / moins de deux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Plus d’un entraîne généralement le singulier : plus d’un élève a répondu. Moins de deux entraîne le pluriel : moins de deux heures se sont écoulées.</div>
+        </details>
+        <details class="item" data-search="ni l’un ni l’autre l’accord varie selon le sens et la construction ; le singulier est fréquent lorsque les deux sujets sont envisagés séparément, le pluriel peut se rencontrer lorsque l’ensemble est envisagé.">
+          <summary><span class="item-name">Ni l’un ni l’autre</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’accord varie selon le sens et la construction ; le singulier est fréquent lorsque les deux sujets sont envisagés séparément, le pluriel peut se rencontrer lorsque l’ensemble est envisagé.</div>
+        </details>
+        <details class="item" data-search="nom collectif avec « une foule de », « une multitude de », « un groupe de », le singulier ou le pluriel dépend de la construction et du sens. le singulier insiste sur le collectif ; le pluriel sur les individus.">
+          <summary><span class="item-name">Nom collectif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec « une foule de », « une multitude de », « un groupe de », le singulier ou le pluriel dépend de la construction et du sens. Le singulier insiste sur le collectif ; le pluriel sur les individus.</div>
+        </details>
+        <details class="item" data-search="sujet infinitif ou proposition un infinitif ou une proposition sujet commande généralement la troisième personne du singulier : lire est utile ; que tu viennes me réjouit.">
+          <summary><span class="item-name">Sujet infinitif ou proposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un infinitif ou une proposition sujet commande généralement la troisième personne du singulier : lire est utile ; que tu viennes me réjouit.</div>
+        </details>
+        <details class="item" data-search="verbe impersonnel dans « il pleut » ou « il faut partir », il est un sujet grammatical impersonnel ; le verbe reste à la troisième personne du singulier.">
+          <summary><span class="item-name">Verbe impersonnel</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans « il pleut » ou « il faut partir », il est un sujet grammatical impersonnel ; le verbe reste à la troisième personne du singulier.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="5">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>5. Accord du participe passé</span><span class="section-count">13 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="sans auxiliaire le participe passé employé sans auxiliaire fonctionne comme un adjectif et s’accorde avec le nom : les portes fermées.">
+          <summary><span class="item-name">Sans auxiliaire</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé employé sans auxiliaire fonctionne comme un adjectif et s’accorde avec le nom : les portes fermées.</div>
+        </details>
+        <details class="item" data-search="avec être le participe passé employé avec l’auxiliaire être s’accorde généralement avec le sujet : elles sont parties.">
+          <summary><span class="item-name">Avec être</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé employé avec l’auxiliaire être s’accorde généralement avec le sujet : elles sont parties.</div>
+        </details>
+        <details class="item" data-search="avec avoir avec avoir, le participe passé ne s’accorde pas avec le sujet : elles ont mangé.">
+          <summary><span class="item-name">Avec avoir</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec avoir, le participe passé ne s’accorde pas avec le sujet : elles ont mangé.</div>
+        </details>
+        <details class="item" data-search="cod placé avant avec avoir, le participe passé s’accorde avec le cod si celui-ci est placé avant le verbe : les pommes que j’ai mangées.">
+          <summary><span class="item-name">COD placé avant</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec avoir, le participe passé s’accorde avec le COD si celui-ci est placé avant le verbe : les pommes que j’ai mangées.</div>
+        </details>
+        <details class="item" data-search="cod placé après si le cod est placé après le participe passé, il n’y a pas d’accord : j’ai mangé les pommes.">
+          <summary><span class="item-name">COD placé après</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Si le COD est placé après le participe passé, il n’y a pas d’accord : j’ai mangé les pommes.</div>
+        </details>
+        <details class="item" data-search="absence de cod avec avoir et sans cod, le participe passé reste invariable : elles ont beaucoup travaillé.">
+          <summary><span class="item-name">Absence de COD</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec avoir et sans COD, le participe passé reste invariable : elles ont beaucoup travaillé.</div>
+        </details>
+        <details class="item" data-search="pronoms cod le participe passé s’accorde si le pronom placé avant est cod : les lettres ? je les ai écrites. attention : lui et leur sont généralement coi.">
+          <summary><span class="item-name">Pronoms COD</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé s’accorde si le pronom placé avant est COD : les lettres ? Je les ai écrites. Attention : lui et leur sont généralement COI.</div>
+        </details>
+        <details class="item" data-search="le pronom en le participe passé suivi ou précédé de en reste généralement invariable : des pommes, j’en ai mangé. des cas particuliers existent selon la construction.">
+          <summary><span class="item-name">Le pronom en</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé suivi ou précédé de en reste généralement invariable : des pommes, j’en ai mangé. Des cas particuliers existent selon la construction.</div>
+        </details>
+        <details class="item" data-search="participe passé suivi d’un infinitif l’accord dépend notamment de la fonction du cod et du fait que celui-ci accomplit ou non l’action de l’infinitif : les chanteuses que j’ai entendues chanter ; les airs que j’ai entendu jouer.">
+          <summary><span class="item-name">Participe passé suivi d’un infinitif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’accord dépend notamment de la fonction du COD et du fait que celui-ci accomplit ou non l’action de l’infinitif : les chanteuses que j’ai entendues chanter ; les airs que j’ai entendu jouer.</div>
+        </details>
+        <details class="item" data-search="verbes pronominaux l’accord des participes passés pronominaux dépend de la fonction de se et de la construction du verbe : elles se sont lavées, mais elles se sont lavé les mains.">
+          <summary><span class="item-name">Verbes pronominaux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’accord des participes passés pronominaux dépend de la fonction de se et de la construction du verbe : elles se sont lavées, mais elles se sont lavé les mains.</div>
+        </details>
+        <details class="item" data-search="verbes essentiellement pronominaux avec les verbes qui n’existent qu’à la forme pronominale ou dont le sens est propre à cette forme, le participe passé s’accorde généralement avec le sujet : elles se sont évanouies.">
+          <summary><span class="item-name">Verbes essentiellement pronominaux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Avec les verbes qui n’existent qu’à la forme pronominale ou dont le sens est propre à cette forme, le participe passé s’accorde généralement avec le sujet : elles se sont évanouies.</div>
+        </details>
+        <details class="item" data-search="faire / laisser + infinitif le participe passé fait suivi d’un infinitif est invariable : elles se sont fait entendre. depuis les rectifications de 1990, laissé suivi d’un infinitif est également invariable : elle s’est laissé convaincre.">
+          <summary><span class="item-name">Faire / laisser + infinitif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé fait suivi d’un infinitif est invariable : elles se sont fait entendre. Depuis les rectifications de 1990, laissé suivi d’un infinitif est également invariable : elle s’est laissé convaincre.</div>
+        </details>
+        <details class="item" data-search="verbes impersonnels le participe passé des verbes impersonnels ou employés impersonnellement est invariable : les chaleurs qu’il a fait.">
+          <summary><span class="item-name">Verbes impersonnels</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe passé des verbes impersonnels ou employés impersonnellement est invariable : les chaleurs qu’il a fait.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="6">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>6. Conjugaison et terminaisons</span><span class="section-count">24 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="-é ou -er remplacer le verbe par un verbe du troisième groupe comme prendre : « j’ai mangé » → « j’ai pris » (participe passé) ; « je vais manger » → « je vais prendre » (infinitif).">
+          <summary><span class="item-name">-é ou -er</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Remplacer le verbe par un verbe du troisième groupe comme prendre : « j’ai mangé » → « j’ai pris » (participe passé) ; « je vais manger » → « je vais prendre » (infinitif).</div>
+        </details>
+        <details class="item" data-search="-ez la terminaison -ez correspond notamment à la deuxième personne du pluriel au présent ou à l’impératif : vous chantez, chantez !">
+          <summary><span class="item-name">-ez</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La terminaison -ez correspond notamment à la deuxième personne du pluriel au présent ou à l’impératif : vous chantez, chantez !</div>
+        </details>
+        <details class="item" data-search="-ai ou -ais -ai peut marquer le futur ou le passé simple à la première personne ; -ais marque notamment l’imparfait ou le conditionnel. le contexte et la conjugaison permettent de trancher.">
+          <summary><span class="item-name">-ai ou -ais</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">-ai peut marquer le futur ou le passé simple à la première personne ; -ais marque notamment l’imparfait ou le conditionnel. Le contexte et la conjugaison permettent de trancher.</div>
+        </details>
+        <details class="item" data-search="-ait / -aient -ait marque souvent la troisième personne du singulier à l’imparfait ou au conditionnel ; -aient marque la troisième personne du pluriel.">
+          <summary><span class="item-name">-ait / -aient</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">-ait marque souvent la troisième personne du singulier à l’imparfait ou au conditionnel ; -aient marque la troisième personne du pluriel.</div>
+        </details>
+        <details class="item" data-search="-rai / -rais -rai est la terminaison du futur à la première personne ; -rais est celle du conditionnel présent à la première personne.">
+          <summary><span class="item-name">-rai / -rais</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">-rai est la terminaison du futur à la première personne ; -rais est celle du conditionnel présent à la première personne.</div>
+        </details>
+        <details class="item" data-search="-ons / -ont -ons marque souvent la première personne du pluriel ; -ont marque notamment la troisième personne du pluriel au futur ou au présent de certains verbes.">
+          <summary><span class="item-name">-ons / -ont</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">-ons marque souvent la première personne du pluriel ; -ont marque notamment la troisième personne du pluriel au futur ou au présent de certains verbes.</div>
+        </details>
+        <details class="item" data-search="-s / -t au présent, la troisième personne du singulier se termine souvent par -e, -t ou -d selon le verbe : il parle, il finit, il prend. il faut apprendre les formes usuelles.">
+          <summary><span class="item-name">-s / -t</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Au présent, la troisième personne du singulier se termine souvent par -e, -t ou -d selon le verbe : il parle, il finit, il prend. Il faut apprendre les formes usuelles.</div>
+        </details>
+        <details class="item" data-search="imparfait on forme l’imparfait à partir du radical de « nous » au présent, en retirant -ons, puis en ajoutant -ais, -ais, -ait, -ions, -iez, -aient. exception : être → j’étais.">
+          <summary><span class="item-name">Imparfait</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On forme l’imparfait à partir du radical de « nous » au présent, en retirant -ons, puis en ajoutant -ais, -ais, -ait, -ions, -iez, -aient. Exception : être → j’étais.</div>
+        </details>
+        <details class="item" data-search="futur simple on utilise généralement l’infinitif comme base, puis les terminaisons -ai, -as, -a, -ons, -ez, -ont. pour les verbes en -re, on retire le e final : je prendrai.">
+          <summary><span class="item-name">Futur simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On utilise généralement l’infinitif comme base, puis les terminaisons -ai, -as, -a, -ons, -ez, -ont. Pour les verbes en -re, on retire le e final : je prendrai.</div>
+        </details>
+        <details class="item" data-search="conditionnel présent il se forme avec le radical du futur et les terminaisons de l’imparfait : je viendrais, nous ferions.">
+          <summary><span class="item-name">Conditionnel présent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il se forme avec le radical du futur et les terminaisons de l’imparfait : je viendrais, nous ferions.</div>
+        </details>
+        <details class="item" data-search="passé composé il se forme avec être ou avoir au présent, suivi du participe passé : elle est venue ; ils ont compris.">
+          <summary><span class="item-name">Passé composé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il se forme avec être ou avoir au présent, suivi du participe passé : elle est venue ; ils ont compris.</div>
+        </details>
+        <details class="item" data-search="plus-que-parfait il se forme avec être ou avoir à l’imparfait, suivi du participe passé : elle était partie ; ils avaient compris.">
+          <summary><span class="item-name">Plus-que-parfait</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il se forme avec être ou avoir à l’imparfait, suivi du participe passé : elle était partie ; ils avaient compris.</div>
+        </details>
+        <details class="item" data-search="passé simple temps du récit écrit. les terminaisons varient selon les groupes : -ai, -as, -a… ; -is, -is, -it… ; -us, -us, -ut… ; -ins, -ins, -int…">
+          <summary><span class="item-name">Passé simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Temps du récit écrit. Les terminaisons varient selon les groupes : -ai, -as, -a… ; -is, -is, -it… ; -us, -us, -ut… ; -ins, -ins, -int…</div>
+        </details>
+        <details class="item" data-search="présent de l’indicatif il exprime notamment une action actuelle, une habitude, une vérité générale ou un présent de narration. les terminaisons dépendent du groupe et du verbe.">
+          <summary><span class="item-name">Présent de l’indicatif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il exprime notamment une action actuelle, une habitude, une vérité générale ou un présent de narration. Les terminaisons dépendent du groupe et du verbe.</div>
+        </details>
+        <details class="item" data-search="impératif présent il se conjugue sans sujet exprimé aux personnes tu, nous et vous : parle, parlons, parlez.">
+          <summary><span class="item-name">Impératif présent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il se conjugue sans sujet exprimé aux personnes tu, nous et vous : parle, parlons, parlez.</div>
+        </details>
+        <details class="item" data-search="subjonctif présent il s’emploie notamment après certaines expressions de volonté, de doute, de nécessité ou de sentiment : il faut que tu viennes ; je souhaite qu’elle réussisse.">
+          <summary><span class="item-name">Subjonctif présent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il s’emploie notamment après certaines expressions de volonté, de doute, de nécessité ou de sentiment : il faut que tu viennes ; je souhaite qu’elle réussisse.</div>
+        </details>
+        <details class="item" data-search="participe présent et gérondif le participe présent se termine en -ant et est invariable : des enfants courant dans la cour. le gérondif se forme avec en + participe présent : en courant.">
+          <summary><span class="item-name">Participe présent et gérondif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le participe présent se termine en -ant et est invariable : des enfants courant dans la cour. Le gérondif se forme avec en + participe présent : en courant.</div>
+        </details>
+        <details class="item" data-search="adjectif verbal l’adjectif verbal est un adjectif : il s’accorde avec le nom. il peut avoir une orthographe différente du participe présent : des remarques convaincantes / en convainquant.">
+          <summary><span class="item-name">Adjectif verbal</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’adjectif verbal est un adjectif : il s’accorde avec le nom. Il peut avoir une orthographe différente du participe présent : des remarques convaincantes / en convainquant.</div>
+        </details>
+        <details class="item" data-search="infinitif passé il se forme avec avoir ou être à l’infinitif suivi du participe passé : après avoir mangé ; après être partie.">
+          <summary><span class="item-name">Infinitif passé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il se forme avec avoir ou être à l’infinitif suivi du participe passé : après avoir mangé ; après être partie.</div>
+        </details>
+        <details class="item" data-search="verbes en -cer devant a et o, le c devient ç pour conserver le son [s] : nous lançons, je lançais.">
+          <summary><span class="item-name">Verbes en -cer</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Devant a et o, le c devient ç pour conserver le son [s] : nous lançons, je lançais.</div>
+        </details>
+        <details class="item" data-search="verbes en -ger on conserve un e après g devant a et o pour garder le son [ʒ] : nous mangeons, je mangeais.">
+          <summary><span class="item-name">Verbes en -ger</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On conserve un e après g devant a et o pour garder le son [ʒ] : nous mangeons, je mangeais.</div>
+        </details>
+        <details class="item" data-search="verbes en -eler et -eter certains doublent l ou t, d’autres prennent un accent grave : j’appelle / je gèle. vérifier le modèle du verbe et les formes admises.">
+          <summary><span class="item-name">Verbes en -eler et -eter</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Certains doublent l ou t, d’autres prennent un accent grave : j’appelle / je gèle. Vérifier le modèle du verbe et les formes admises.</div>
+        </details>
+        <details class="item" data-search="verbes en -yer le y devient souvent i devant un e muet : je nettoie, nous nettoyons. certains verbes admettent des variantes.">
+          <summary><span class="item-name">Verbes en -yer</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le y devient souvent i devant un e muet : je nettoie, nous nettoyons. Certains verbes admettent des variantes.</div>
+        </details>
+        <details class="item" data-search="verbes irréguliers usuels maîtriser les conjugaisons de être, avoir, aller, faire, dire, pouvoir, vouloir, savoir, voir, venir, tenir, prendre, mettre, devoir, recevoir, lire, écrire, connaître, croire, vivre, suivre, partir, sortir, dormir, courir, mourir, ouvrir, offrir, naître, conduire, plaire, rire, falloir et pleuvoir.">
+          <summary><span class="item-name">Verbes irréguliers usuels</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Maîtriser les conjugaisons de être, avoir, aller, faire, dire, pouvoir, vouloir, savoir, voir, venir, tenir, prendre, mettre, devoir, recevoir, lire, écrire, connaître, croire, vivre, suivre, partir, sortir, dormir, courir, mourir, ouvrir, offrir, naître, conduire, plaire, rire, falloir et pleuvoir.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="7">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>7. Impératif : points particuliers</span><span class="section-count">9 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="pas de -s avec les verbes en -er à la deuxième personne du singulier de l’impératif présent, les verbes du premier groupe ne prennent généralement pas de -s : parle, mange, regarde.">
+          <summary><span class="item-name">Pas de -s avec les verbes en -er</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">À la deuxième personne du singulier de l’impératif présent, les verbes du premier groupe ne prennent généralement pas de -s : parle, mange, regarde.</div>
+        </details>
+        <details class="item" data-search="le cas de aller le verbe aller fait exception aux formes ordinaires du troisième groupe : on écrit « va ! » à l’impératif présent.">
+          <summary><span class="item-name">Le cas de aller</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe aller fait exception aux formes ordinaires du troisième groupe : on écrit « va ! » à l’impératif présent.</div>
+        </details>
+        <details class="item" data-search="présence du -s les verbes qui ne sont pas du premier groupe conservent généralement leur -s à la deuxième personne : finis, prends, viens.">
+          <summary><span class="item-name">Présence du -s</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les verbes qui ne sont pas du premier groupe conservent généralement leur -s à la deuxième personne : finis, prends, viens.</div>
+        </details>
+        <details class="item" data-search="-s devant en et y on ajoute un -s euphonique devant en et y lorsque le verbe est à la deuxième personne du singulier : manges-en, vas-y, penses-y.">
+          <summary><span class="item-name">-s devant en et y</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On ajoute un -s euphonique devant en et y lorsque le verbe est à la deuxième personne du singulier : manges-en, vas-y, penses-y.</div>
+        </details>
+        <details class="item" data-search="va-t’en on écrit « va-t’en » sans -s : le pronom en est précédé d’un t euphonique dans cette locution.">
+          <summary><span class="item-name">Va-t’en</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On écrit « va-t’en » sans -s : le pronom en est précédé d’un t euphonique dans cette locution.</div>
+        </details>
+        <details class="item" data-search="trait d’union à l’impératif affirmatif, les pronoms compléments sont reliés au verbe par un trait d’union : donne-le-moi, levez-vous.">
+          <summary><span class="item-name">Trait d’union</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">À l’impératif affirmatif, les pronoms compléments sont reliés au verbe par un trait d’union : donne-le-moi, levez-vous.</div>
+        </details>
+        <details class="item" data-search="ordre des pronoms à l’impératif affirmatif, les pronoms se placent après le verbe : donne-le-lui. à l’impératif négatif, ils se placent avant : ne le lui donne pas.">
+          <summary><span class="item-name">Ordre des pronoms</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">À l’impératif affirmatif, les pronoms se placent après le verbe : donne-le-lui. À l’impératif négatif, ils se placent avant : ne le lui donne pas.</div>
+        </details>
+        <details class="item" data-search="impératif négatif la négation encadre le verbe et les pronoms restent devant celui-ci : ne te lève pas ; ne lui en parle pas.">
+          <summary><span class="item-name">Impératif négatif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La négation encadre le verbe et les pronoms restent devant celui-ci : ne te lève pas ; ne lui en parle pas.</div>
+        </details>
+        <details class="item" data-search="verbes pronominaux à l’impératif affirmatif, le pronom suit le verbe : lève-toi, souvenez-vous. à la forme négative, il le précède : ne te lève pas.">
+          <summary><span class="item-name">Verbes pronominaux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">À l’impératif affirmatif, le pronom suit le verbe : lève-toi, souvenez-vous. À la forme négative, il le précède : ne te lève pas.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="8">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>8. Homophones grammaticaux et lexicaux</span><span class="section-count">33 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="a / à « a » est le verbe avoir ; on peut le remplacer par « avait ». « à » est une préposition : il va à paris.">
+          <summary><span class="item-name">a / à</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« a » est le verbe avoir ; on peut le remplacer par « avait ». « à » est une préposition : il va à Paris.</div>
+        </details>
+        <details class="item" data-search="et / est « et » relie des mots ; « est » est le verbe être et peut être remplacé par « était ».">
+          <summary><span class="item-name">et / est</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« et » relie des mots ; « est » est le verbe être et peut être remplacé par « était ».</div>
+        </details>
+        <details class="item" data-search="son / sont « son » est un déterminant possessif ; « sont » est le verbe être et peut être remplacé par « étaient ».">
+          <summary><span class="item-name">son / sont</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« son » est un déterminant possessif ; « sont » est le verbe être et peut être remplacé par « étaient ».</div>
+        </details>
+        <details class="item" data-search="on / ont « on » est un pronom ; « ont » est le verbe avoir et peut être remplacé par « avaient ».">
+          <summary><span class="item-name">on / ont</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« on » est un pronom ; « ont » est le verbe avoir et peut être remplacé par « avaient ».</div>
+        </details>
+        <details class="item" data-search="ou / où « ou » exprime un choix et peut souvent être remplacé par « ou bien » ; « où » indique le lieu ou le temps.">
+          <summary><span class="item-name">ou / où</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ou » exprime un choix et peut souvent être remplacé par « ou bien » ; « où » indique le lieu ou le temps.</div>
+        </details>
+        <details class="item" data-search="ce / se « ce » est déterminant ou pronom démonstratif ; « se » est un pronom placé devant un verbe pronominal.">
+          <summary><span class="item-name">ce / se</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ce » est déterminant ou pronom démonstratif ; « se » est un pronom placé devant un verbe pronominal.</div>
+        </details>
+        <details class="item" data-search="ces / ses « ces » désigne et montre ; « ses » indique la possession. on peut essayer « mes » pour vérifier ses.">
+          <summary><span class="item-name">ces / ses</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ces » désigne et montre ; « ses » indique la possession. On peut essayer « mes » pour vérifier ses.</div>
+        </details>
+        <details class="item" data-search="c’est / s’est « c’est » signifie « cela est » ; « s’est » appartient à un verbe pronominal au passé composé : elle s’est levée.">
+          <summary><span class="item-name">c’est / s’est</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« c’est » signifie « cela est » ; « s’est » appartient à un verbe pronominal au passé composé : elle s’est levée.</div>
+        </details>
+        <details class="item" data-search="la / là / l’a « la » est déterminant ou pronom ; « là » indique un lieu ; « l’a » correspond au pronom l’ suivi du verbe avoir.">
+          <summary><span class="item-name">la / là / l’a</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« la » est déterminant ou pronom ; « là » indique un lieu ; « l’a » correspond au pronom l’ suivi du verbe avoir.</div>
+        </details>
+        <details class="item" data-search="leur / leurs « leur » devant un nom est déterminant possessif et s’accorde ; « leur » devant un verbe est un pronom invariable.">
+          <summary><span class="item-name">leur / leurs</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« leur » devant un nom est déterminant possessif et s’accorde ; « leur » devant un verbe est un pronom invariable.</div>
+        </details>
+        <details class="item" data-search="ma / m’a / m’as « ma » est un déterminant ; « m’a » et « m’as » sont le pronom me élidé suivi du verbe avoir.">
+          <summary><span class="item-name">ma / m’a / m’as</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ma » est un déterminant ; « m’a » et « m’as » sont le pronom me élidé suivi du verbe avoir.</div>
+        </details>
+        <details class="item" data-search="ta / t’a / t’as « ta » est un déterminant ; « t’a » et « t’as » sont le pronom te élidé suivi du verbe avoir.">
+          <summary><span class="item-name">ta / t’a / t’as</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ta » est un déterminant ; « t’a » et « t’as » sont le pronom te élidé suivi du verbe avoir.</div>
+        </details>
+        <details class="item" data-search="mes / mais / met / mets « mes » est un déterminant possessif ; « mais » une conjonction ; « met/mets » des formes du verbe mettre.">
+          <summary><span class="item-name">mes / mais / met / mets</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« mes » est un déterminant possessif ; « mais » une conjonction ; « met/mets » des formes du verbe mettre.</div>
+        </details>
+        <details class="item" data-search="peu / peux / peut « peu » exprime une petite quantité ; « peux » et « peut » sont des formes du verbe pouvoir.">
+          <summary><span class="item-name">peu / peux / peut</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« peu » exprime une petite quantité ; « peux » et « peut » sont des formes du verbe pouvoir.</div>
+        </details>
+        <details class="item" data-search="près / prêt « près » indique la proximité ; « prêt » signifie préparé et s’accorde : prête, prêts.">
+          <summary><span class="item-name">près / prêt</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« près » indique la proximité ; « prêt » signifie préparé et s’accorde : prête, prêts.</div>
+        </details>
+        <details class="item" data-search="sans / s’en / cent / sang « sans » est une préposition ; « s’en » associe un pronom réfléchi et en ; « cent » est un nombre ; « sang » désigne le liquide biologique.">
+          <summary><span class="item-name">sans / s’en / cent / sang</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« sans » est une préposition ; « s’en » associe un pronom réfléchi et en ; « cent » est un nombre ; « sang » désigne le liquide biologique.</div>
+        </details>
+        <details class="item" data-search="quand / quant / qu’en « quand » indique le temps ; « quant à » signifie « en ce qui concerne » ; « qu’en » est la contraction de que + en.">
+          <summary><span class="item-name">quand / quant / qu’en</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« quand » indique le temps ; « quant à » signifie « en ce qui concerne » ; « qu’en » est la contraction de que + en.</div>
+        </details>
+        <details class="item" data-search="quel / quelle / qu’elle « quel » et « quelle » sont des déterminants ou pronoms interrogatifs/exclamatifs ; « qu’elle » signifie « que elle ».">
+          <summary><span class="item-name">quel / quelle / qu’elle</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« quel » et « quelle » sont des déterminants ou pronoms interrogatifs/exclamatifs ; « qu’elle » signifie « que elle ».</div>
+        </details>
+        <details class="item" data-search="ni / n’y « ni » coordonne des éléments dans une négation ; « n’y » associe la négation ne et le pronom y.">
+          <summary><span class="item-name">ni / n’y</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ni » coordonne des éléments dans une négation ; « n’y » associe la négation ne et le pronom y.</div>
+        </details>
+        <details class="item" data-search="si / s’y / ci « si » peut exprimer une condition ou une intensité ; « s’y » associe se et y ; « ci » sert notamment dans celui-ci.">
+          <summary><span class="item-name">si / s’y / ci</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« si » peut exprimer une condition ou une intensité ; « s’y » associe se et y ; « ci » sert notamment dans celui-ci.</div>
+        </details>
+        <details class="item" data-search="davantage / d’avantage « davantage » signifie « plus » ; « d’avantage » signifie « de bénéfice » ou « de profit ».">
+          <summary><span class="item-name">davantage / d’avantage</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« davantage » signifie « plus » ; « d’avantage » signifie « de bénéfice » ou « de profit ».</div>
+        </details>
+        <details class="item" data-search="plutôt / plus tôt « plutôt » signifie « de préférence » ou « assez » ; « plus tôt » signifie « à un moment antérieur ».">
+          <summary><span class="item-name">plutôt / plus tôt</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« plutôt » signifie « de préférence » ou « assez » ; « plus tôt » signifie « à un moment antérieur ».</div>
+        </details>
+        <details class="item" data-search="quelquefois / quelques fois « quelquefois » signifie « parfois » ; « quelques fois » signifie « un petit nombre de fois ».">
+          <summary><span class="item-name">quelquefois / quelques fois</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« quelquefois » signifie « parfois » ; « quelques fois » signifie « un petit nombre de fois ».</div>
+        </details>
+        <details class="item" data-search="quoique / quoi que « quoique » signifie « bien que » ; « quoi que » signifie « quelle que soit la chose que » et introduit une subordonnée.">
+          <summary><span class="item-name">quoique / quoi que</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« quoique » signifie « bien que » ; « quoi que » signifie « quelle que soit la chose que » et introduit une subordonnée.</div>
+        </details>
+        <details class="item" data-search="du / dû « du » peut être un article contracté ; « dû » est le participe passé de devoir ou un adjectif, avec accent circonflexe au masculin singulier.">
+          <summary><span class="item-name">du / dû</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« du » peut être un article contracté ; « dû » est le participe passé de devoir ou un adjectif, avec accent circonflexe au masculin singulier.</div>
+        </details>
+        <details class="item" data-search="sur / sûr « sur » est une préposition ; « sûr » signifie certain et s’accorde : sûre, sûrs.">
+          <summary><span class="item-name">sur / sûr</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« sur » est une préposition ; « sûr » signifie certain et s’accorde : sûre, sûrs.</div>
+        </details>
+        <details class="item" data-search="voie / voix / voit / vois « voie » peut désigner un chemin ou être une forme de voir au subjonctif ; « voix » désigne le son ; « voit/vois » sont des formes du verbe voir.">
+          <summary><span class="item-name">voie / voix / voit / vois</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« voie » peut désigner un chemin ou être une forme de voir au subjonctif ; « voix » désigne le son ; « voit/vois » sont des formes du verbe voir.</div>
+        </details>
+        <details class="item" data-search="foi / fois / foie « foi » désigne une croyance ; « fois » une occasion ; « foie » un organe.">
+          <summary><span class="item-name">foi / fois / foie</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« foi » désigne une croyance ; « fois » une occasion ; « foie » un organe.</div>
+        </details>
+        <details class="item" data-search="ver / verre / vert / vers « ver » est un animal ; « verre » un matériau ou un récipient ; « vert » une couleur ; « vers » une préposition ou un ensemble de lignes poétiques.">
+          <summary><span class="item-name">ver / verre / vert / vers</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« ver » est un animal ; « verre » un matériau ou un récipient ; « vert » une couleur ; « vers » une préposition ou un ensemble de lignes poétiques.</div>
+        </details>
+        <details class="item" data-search="conte / compte / comte « conte » est un récit ; « compte » vient de compter ou désigne un relevé ; « comte » est un titre de noblesse.">
+          <summary><span class="item-name">conte / compte / comte</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« conte » est un récit ; « compte » vient de compter ou désigne un relevé ; « comte » est un titre de noblesse.</div>
+        </details>
+        <details class="item" data-search="cour / cours / court « cour » désigne un espace ou une juridiction ; « cours » désigne une leçon ou le verbe courir ; « court » signifie peu long ou est une forme de courir.">
+          <summary><span class="item-name">cour / cours / court</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« cour » désigne un espace ou une juridiction ; « cours » désigne une leçon ou le verbe courir ; « court » signifie peu long ou est une forme de courir.</div>
+        </details>
+        <details class="item" data-search="tâche / tache « tâche » signifie travail à accomplir ; « tache » désigne une marque.">
+          <summary><span class="item-name">tâche / tache</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« tâche » signifie travail à accomplir ; « tache » désigne une marque.</div>
+        </details>
+        <details class="item" data-search="infinitif / participe passé pour choisir entre -er et -é, remplacer par un verbe dont l’infinitif et le participe passé s’entendent différemment : « il va chanter » / « il a chanté ».">
+          <summary><span class="item-name">Infinitif / participe passé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Pour choisir entre -er et -é, remplacer par un verbe dont l’infinitif et le participe passé s’entendent différemment : « il va chanter » / « il a chanté ».</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="9">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>9. Nature des mots (classes grammaticales)</span><span class="section-count">14 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="nom commun / nom propre le nom commun désigne une catégorie (ville, chien) ; le nom propre désigne une personne, un lieu ou une entité particulière et prend généralement une majuscule (lyon, marie).">
+          <summary><span class="item-name">Nom commun / nom propre</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le nom commun désigne une catégorie (ville, chien) ; le nom propre désigne une personne, un lieu ou une entité particulière et prend généralement une majuscule (Lyon, Marie).</div>
+        </details>
+        <details class="item" data-search="déterminant mot placé devant le nom, avec lequel il forme le groupe nominal : le, un, mon, cette, plusieurs.">
+          <summary><span class="item-name">Déterminant</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Mot placé devant le nom, avec lequel il forme le groupe nominal : le, un, mon, cette, plusieurs.</div>
+        </details>
+        <details class="item" data-search="article défini, indéfini, partitif défini : le, la, les ; indéfini : un, une, des ; partitif : du, de la, de l’, pour une quantité non comptée.">
+          <summary><span class="item-name">Article défini, indéfini, partitif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Défini : le, la, les ; indéfini : un, une, des ; partitif : du, de la, de l’, pour une quantité non comptée.</div>
+        </details>
+        <details class="item" data-search="adjectif qualificatif il apporte une caractéristique au nom et s’accorde avec lui : un exercice difficile.">
+          <summary><span class="item-name">Adjectif qualificatif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il apporte une caractéristique au nom et s’accorde avec lui : un exercice difficile.</div>
+        </details>
+        <details class="item" data-search="pronom il remplace ou désigne un élément : elle, celui-ci, le mien, qui, personne. sa nature ne doit pas être confondue avec sa fonction.">
+          <summary><span class="item-name">Pronom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il remplace ou désigne un élément : elle, celui-ci, le mien, qui, personne. Sa nature ne doit pas être confondue avec sa fonction.</div>
+        </details>
+        <details class="item" data-search="verbe il exprime une action ou un état et se conjugue. il peut être conjugué ou à l’infinitif.">
+          <summary><span class="item-name">Verbe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il exprime une action ou un état et se conjugue. Il peut être conjugué ou à l’infinitif.</div>
+        </details>
+        <details class="item" data-search="adverbe mot généralement invariable qui modifie un verbe, un adjectif, un autre adverbe ou une phrase : rapidement, très, demain.">
+          <summary><span class="item-name">Adverbe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Mot généralement invariable qui modifie un verbe, un adjectif, un autre adverbe ou une phrase : rapidement, très, demain.</div>
+        </details>
+        <details class="item" data-search="préposition mot invariable qui introduit un complément : à, de, par, pour, sans, chez, avec.">
+          <summary><span class="item-name">Préposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Mot invariable qui introduit un complément : à, de, par, pour, sans, chez, avec.</div>
+        </details>
+        <details class="item" data-search="conjonction de coordination elle relie des mots ou propositions de même niveau : mais, ou, et, donc, or, ni, car.">
+          <summary><span class="item-name">Conjonction de coordination</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle relie des mots ou propositions de même niveau : mais, ou, et, donc, or, ni, car.</div>
+        </details>
+        <details class="item" data-search="conjonction de subordination elle introduit une proposition subordonnée : que, quand, parce que, puisque, bien que.">
+          <summary><span class="item-name">Conjonction de subordination</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle introduit une proposition subordonnée : que, quand, parce que, puisque, bien que.</div>
+        </details>
+        <details class="item" data-search="interjection / onomatopée l’interjection exprime une réaction (hélas !). l’onomatopée imite un bruit (boum, tic-tac).">
+          <summary><span class="item-name">Interjection / onomatopée</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’interjection exprime une réaction (hélas !). L’onomatopée imite un bruit (boum, tic-tac).</div>
+        </details>
+        <details class="item" data-search="nature et fonction la nature est la classe grammaticale du mot ; la fonction est son rôle dans la phrase. dans « paul lit », paul est un nom propre (nature) et sujet (fonction).">
+          <summary><span class="item-name">Nature et fonction</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La nature est la classe grammaticale du mot ; la fonction est son rôle dans la phrase. Dans « Paul lit », Paul est un nom propre (nature) et sujet (fonction).</div>
+        </details>
+        <details class="item" data-search="mots de plusieurs natures un même mot peut changer de classe selon son emploi : « le dîner » (nom), « dîner tôt » (verbe) ; « fort » peut être adjectif ou adverbe.">
+          <summary><span class="item-name">Mots de plusieurs natures</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un même mot peut changer de classe selon son emploi : « le dîner » (nom), « dîner tôt » (verbe) ; « fort » peut être adjectif ou adverbe.</div>
+        </details>
+        <details class="item" data-search="locutions une locution est un groupe de mots qui fonctionne comme une unité : tout à coup (adverbe), à cause de (préposition), bien que (conjonction).">
+          <summary><span class="item-name">Locutions</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une locution est un groupe de mots qui fonctionne comme une unité : tout à coup (adverbe), à cause de (préposition), bien que (conjonction).</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="10">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>10. Fonctions grammaticales</span><span class="section-count">19 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="sujet le sujet commande l’accord du verbe. on peut souvent le repérer en demandant « qui est-ce qui ? » ou « qu’est-ce qui ? » avant le verbe.">
+          <summary><span class="item-name">Sujet</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le sujet commande l’accord du verbe. On peut souvent le repérer en demandant « qui est-ce qui ? » ou « qu’est-ce qui ? » avant le verbe.</div>
+        </details>
+        <details class="item" data-search="cod le complément d’objet direct complète le verbe sans préposition : elle lit un roman. il répond souvent à « qui ? » ou « quoi ? » après le verbe.">
+          <summary><span class="item-name">COD</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le complément d’objet direct complète le verbe sans préposition : elle lit un roman. Il répond souvent à « qui ? » ou « quoi ? » après le verbe.</div>
+        </details>
+        <details class="item" data-search="coi le complément d’objet indirect est relié au verbe par une préposition : elle parle à son frère ; il se souvient de son enfance.">
+          <summary><span class="item-name">COI</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le complément d’objet indirect est relié au verbe par une préposition : elle parle à son frère ; il se souvient de son enfance.</div>
+        </details>
+        <details class="item" data-search="cos le complément d’objet second accompagne un autre complément d’objet : elle donne un livre à paul. à paul est le cos dans cette analyse.">
+          <summary><span class="item-name">COS</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le complément d’objet second accompagne un autre complément d’objet : elle donne un livre à Paul. À Paul est le COS dans cette analyse.</div>
+        </details>
+        <details class="item" data-search="attribut du sujet il donne une caractéristique au sujet par l’intermédiaire d’un verbe attributif : cette histoire semble étrange.">
+          <summary><span class="item-name">Attribut du sujet</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il donne une caractéristique au sujet par l’intermédiaire d’un verbe attributif : cette histoire semble étrange.</div>
+        </details>
+        <details class="item" data-search="attribut du cod il caractérise le cod : je trouve cette histoire passionnante.">
+          <summary><span class="item-name">Attribut du COD</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il caractérise le COD : je trouve cette histoire passionnante.</div>
+        </details>
+        <details class="item" data-search="complément circonstanciel il précise les circonstances de l’action (temps, lieu, manière, cause, but…). il est souvent déplaçable et supprimable, contrairement à certains compléments essentiels.">
+          <summary><span class="item-name">Complément circonstanciel</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il précise les circonstances de l’action (temps, lieu, manière, cause, but…). Il est souvent déplaçable et supprimable, contrairement à certains compléments essentiels.</div>
+        </details>
+        <details class="item" data-search="complément essentiel du verbe il est exigé par le sens ou la construction du verbe et ne se supprime généralement pas librement : elle habite à lille.">
+          <summary><span class="item-name">Complément essentiel du verbe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il est exigé par le sens ou la construction du verbe et ne se supprime généralement pas librement : elle habite à Lille.</div>
+        </details>
+        <details class="item" data-search="complément d’agent dans une phrase passive, il indique qui accomplit l’action : le tableau est peint par l’artiste.">
+          <summary><span class="item-name">Complément d’agent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans une phrase passive, il indique qui accomplit l’action : le tableau est peint par l’artiste.</div>
+        </details>
+        <details class="item" data-search="épithète l’adjectif épithète est directement lié au nom : une grande maison. l’épithète détachée est séparée par une virgule : fatiguée, elle s’assit.">
+          <summary><span class="item-name">Épithète</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’adjectif épithète est directement lié au nom : une grande maison. L’épithète détachée est séparée par une virgule : fatiguée, elle s’assit.</div>
+        </details>
+        <details class="item" data-search="complément du nom il complète un nom, souvent avec une préposition : une tasse de café ; le livre de paul.">
+          <summary><span class="item-name">Complément du nom</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il complète un nom, souvent avec une préposition : une tasse de café ; le livre de Paul.</div>
+        </details>
+        <details class="item" data-search="apposition un groupe placé à côté d’un nom apporte une précision sur celui-ci : victor hugo, écrivain célèbre, est né en 1802.">
+          <summary><span class="item-name">Apposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un groupe placé à côté d’un nom apporte une précision sur celui-ci : Victor Hugo, écrivain célèbre, est né en 1802.</div>
+        </details>
+        <details class="item" data-search="complément de l’antécédent une proposition relative complète un nom ou un pronom appelé antécédent : le livre que tu lis.">
+          <summary><span class="item-name">Complément de l’antécédent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une proposition relative complète un nom ou un pronom appelé antécédent : le livre que tu lis.</div>
+        </details>
+        <details class="item" data-search="complément circonstanciel de temps il répond à « quand ? », « depuis quand ? », « pendant combien de temps ? » : demain, pendant deux heures.">
+          <summary><span class="item-name">Complément circonstanciel de temps</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il répond à « quand ? », « depuis quand ? », « pendant combien de temps ? » : demain, pendant deux heures.</div>
+        </details>
+        <details class="item" data-search="complément circonstanciel de lieu il répond à « où ? », « d’où ? », « vers où ? » : dans la cour, au loin.">
+          <summary><span class="item-name">Complément circonstanciel de lieu</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il répond à « où ? », « d’où ? », « vers où ? » : dans la cour, au loin.</div>
+        </details>
+        <details class="item" data-search="cause, but, conséquence cause : pourquoi ? ; but : dans quel objectif ? ; conséquence : avec quel résultat ? exemples : à cause de la pluie ; pour réussir ; si bien qu’il tombe.">
+          <summary><span class="item-name">Cause, but, conséquence</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Cause : pourquoi ? ; but : dans quel objectif ? ; conséquence : avec quel résultat ? Exemples : à cause de la pluie ; pour réussir ; si bien qu’il tombe.</div>
+        </details>
+        <details class="item" data-search="manière, moyen, comparaison manière : comment ? ; moyen : avec quoi ou par quel moyen ? ; comparaison : comme qui ou comme quoi ?">
+          <summary><span class="item-name">Manière, moyen, comparaison</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Manière : comment ? ; moyen : avec quoi ou par quel moyen ? ; comparaison : comme qui ou comme quoi ?</div>
+        </details>
+        <details class="item" data-search="distinguer complément du nom et coi le complément du nom dépend d’un nom : la peur du noir. le coi dépend d’un verbe : il parle du film.">
+          <summary><span class="item-name">Distinguer complément du nom et COI</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le complément du nom dépend d’un nom : la peur du noir. Le COI dépend d’un verbe : il parle du film.</div>
+        </details>
+        <details class="item" data-search="distinguer cod et attribut le cod désigne ce sur quoi porte l’action ; l’attribut donne une propriété au sujet ou au cod : elle peint le mur (cod) ; elle trouve le mur beau (attribut du cod).">
+          <summary><span class="item-name">Distinguer COD et attribut</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le COD désigne ce sur quoi porte l’action ; l’attribut donne une propriété au sujet ou au COD : elle peint le mur (COD) ; elle trouve le mur beau (attribut du COD).</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="11">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>11. Phrase, types, formes et propositions</span><span class="section-count">22 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="phrase simple elle contient une seule proposition, généralement organisée autour d’un seul verbe conjugué : le chat dort.">
+          <summary><span class="item-name">Phrase simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle contient une seule proposition, généralement organisée autour d’un seul verbe conjugué : Le chat dort.</div>
+        </details>
+        <details class="item" data-search="phrase complexe elle contient plusieurs propositions, généralement autant que de verbes conjugués, avec quelques cas particuliers : le chat dort et le chien joue.">
+          <summary><span class="item-name">Phrase complexe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle contient plusieurs propositions, généralement autant que de verbes conjugués, avec quelques cas particuliers : Le chat dort et le chien joue.</div>
+        </details>
+        <details class="item" data-search="phrase verbale / non verbale une phrase verbale contient un verbe conjugué ; une phrase non verbale est organisée sans verbe conjugué : quel beau spectacle !">
+          <summary><span class="item-name">Phrase verbale / non verbale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une phrase verbale contient un verbe conjugué ; une phrase non verbale est organisée sans verbe conjugué : Quel beau spectacle !</div>
+        </details>
+        <details class="item" data-search="types de phrase les quatre types sont déclaratif, interrogatif, injonctif (ou impératif) et exclamatif. ils correspondent à l’intention de communication.">
+          <summary><span class="item-name">Types de phrase</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les quatre types sont déclaratif, interrogatif, injonctif (ou impératif) et exclamatif. Ils correspondent à l’intention de communication.</div>
+        </details>
+        <details class="item" data-search="forme affirmative / négative la négation peut utiliser ne… pas, ne… plus, ne… jamais, ne… rien, ne… personne, ne… aucun. à l’écrit soigné, ne est généralement conservé.">
+          <summary><span class="item-name">Forme affirmative / négative</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La négation peut utiliser ne… pas, ne… plus, ne… jamais, ne… rien, ne… personne, ne… aucun. À l’écrit soigné, ne est généralement conservé.</div>
+        </details>
+        <details class="item" data-search="forme active / passive à la voix active, le sujet fait l’action ; à la voix passive, il la subit : l’artiste peint le tableau / le tableau est peint par l’artiste.">
+          <summary><span class="item-name">Forme active / passive</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">À la voix active, le sujet fait l’action ; à la voix passive, il la subit : l’artiste peint le tableau / le tableau est peint par l’artiste.</div>
+        </details>
+        <details class="item" data-search="forme impersonnelle la construction impersonnelle utilise un sujet grammatical « il » qui ne désigne personne : il pleut ; il faut partir.">
+          <summary><span class="item-name">Forme impersonnelle</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La construction impersonnelle utilise un sujet grammatical « il » qui ne désigne personne : il pleut ; il faut partir.</div>
+        </details>
+        <details class="item" data-search="forme emphatique elle met un élément en relief : c’est paul qui a gagné ; ce livre, je l’ai lu.">
+          <summary><span class="item-name">Forme emphatique</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle met un élément en relief : c’est Paul qui a gagné ; ce livre, je l’ai lu.</div>
+        </details>
+        <details class="item" data-search="juxtaposition deux propositions sont juxtaposées lorsqu’elles sont séparées par un signe de ponctuation, sans mot de liaison : il pleut, je reste.">
+          <summary><span class="item-name">Juxtaposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Deux propositions sont juxtaposées lorsqu’elles sont séparées par un signe de ponctuation, sans mot de liaison : il pleut, je reste.</div>
+        </details>
+        <details class="item" data-search="coordination deux propositions sont coordonnées par une conjonction ou un adverbe de liaison : il pleut donc je reste.">
+          <summary><span class="item-name">Coordination</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Deux propositions sont coordonnées par une conjonction ou un adverbe de liaison : il pleut donc je reste.</div>
+        </details>
+        <details class="item" data-search="subordination une proposition dépend d’une autre : je reste parce qu’il pleut.">
+          <summary><span class="item-name">Subordination</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une proposition dépend d’une autre : je reste parce qu’il pleut.</div>
+        </details>
+        <details class="item" data-search="proposition indépendante elle ne dépend d’aucune autre proposition et aucune autre ne dépend d’elle.">
+          <summary><span class="item-name">Proposition indépendante</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle ne dépend d’aucune autre proposition et aucune autre ne dépend d’elle.</div>
+        </details>
+        <details class="item" data-search="principale et subordonnée la principale contient la proposition dont dépend la subordonnée. la subordonnée est introduite par un mot subordonnant ou un mode de construction particulier.">
+          <summary><span class="item-name">Principale et subordonnée</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La principale contient la proposition dont dépend la subordonnée. La subordonnée est introduite par un mot subordonnant ou un mode de construction particulier.</div>
+        </details>
+        <details class="item" data-search="proposition relative elle est introduite par un pronom relatif et complète un antécédent : le film que j’ai vu était drôle.">
+          <summary><span class="item-name">Proposition relative</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle est introduite par un pronom relatif et complète un antécédent : le film que j’ai vu était drôle.</div>
+        </details>
+        <details class="item" data-search="relative déterminative / explicative la relative déterminative précise de quel être ou objet on parle ; l’explicative ajoute une information et est généralement encadrée de virgules.">
+          <summary><span class="item-name">Relative déterminative / explicative</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La relative déterminative précise de quel être ou objet on parle ; l’explicative ajoute une information et est généralement encadrée de virgules.</div>
+        </details>
+        <details class="item" data-search="complétive conjonctive introduite souvent par que, elle complète un verbe, un nom ou un adjectif : je pense que tu as raison.">
+          <summary><span class="item-name">Complétive conjonctive</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Introduite souvent par que, elle complète un verbe, un nom ou un adjectif : je pense que tu as raison.</div>
+        </details>
+        <details class="item" data-search="circonstancielle elle exprime une circonstance (temps, cause, but, condition, concession, conséquence…) : je partirai quand tu arriveras.">
+          <summary><span class="item-name">Circonstancielle</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle exprime une circonstance (temps, cause, but, condition, concession, conséquence…) : je partirai quand tu arriveras.</div>
+        </details>
+        <details class="item" data-search="interrogative indirecte elle rapporte une question sans point d’interrogation dans la subordonnée : je me demande où il va.">
+          <summary><span class="item-name">Interrogative indirecte</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle rapporte une question sans point d’interrogation dans la subordonnée : je me demande où il va.</div>
+        </details>
+        <details class="item" data-search="proposition infinitive elle est organisée autour d’un infinitif ayant son propre sujet exprimé : j’entends les oiseaux chanter.">
+          <summary><span class="item-name">Proposition infinitive</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle est organisée autour d’un infinitif ayant son propre sujet exprimé : j’entends les oiseaux chanter.</div>
+        </details>
+        <details class="item" data-search="proposition participiale elle est organisée autour d’un participe ayant son propre sujet : le travail terminé, nous sommes sortis.">
+          <summary><span class="item-name">Proposition participiale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle est organisée autour d’un participe ayant son propre sujet : le travail terminé, nous sommes sortis.</div>
+        </details>
+        <details class="item" data-search="pronom relatif ou conjonction que dans « le livre que je lis », que est pronom relatif et cod de lis. dans « je sais que tu viens », que est conjonction et n’a pas de fonction dans la subordonnée.">
+          <summary><span class="item-name">Pronom relatif ou conjonction que</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans « le livre que je lis », que est pronom relatif et COD de lis. Dans « je sais que tu viens », que est conjonction et n’a pas de fonction dans la subordonnée.</div>
+        </details>
+        <details class="item" data-search="interrogation directe / indirecte directe : « où vas-tu ? » indirecte : « je demande où tu vas. » l’ordre des mots et la ponctuation diffèrent.">
+          <summary><span class="item-name">Interrogation directe / indirecte</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Directe : « Où vas-tu ? » Indirecte : « Je demande où tu vas. » L’ordre des mots et la ponctuation diffèrent.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="12">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>12. Prépositions, conjonctions et liens logiques</span><span class="section-count">10 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="préposition une préposition introduit un complément et est invariable : à, de, dans, par, pour, en, vers, avec, sans, sous, sur, chez, entre, parmi, contre.">
+          <summary><span class="item-name">Préposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une préposition introduit un complément et est invariable : à, de, dans, par, pour, en, vers, avec, sans, sous, sur, chez, entre, parmi, contre.</div>
+        </details>
+        <details class="item" data-search="locution prépositionnelle plusieurs mots forment une préposition : à cause de, grâce à, près de, au lieu de, afin de.">
+          <summary><span class="item-name">Locution prépositionnelle</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Plusieurs mots forment une préposition : à cause de, grâce à, près de, au lieu de, afin de.</div>
+        </details>
+        <details class="item" data-search="conjonctions de coordination retenir la série traditionnelle : mais, ou, et, donc, or, ni, car. elles relient des éléments de même niveau syntaxique.">
+          <summary><span class="item-name">Conjonctions de coordination</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Retenir la série traditionnelle : mais, ou, et, donc, or, ni, car. Elles relient des éléments de même niveau syntaxique.</div>
+        </details>
+        <details class="item" data-search="cause parce que, puisque, comme, étant donné que, à cause de, grâce à indiquent la cause, avec des nuances de sens.">
+          <summary><span class="item-name">Cause</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Parce que, puisque, comme, étant donné que, à cause de, grâce à indiquent la cause, avec des nuances de sens.</div>
+        </details>
+        <details class="item" data-search="conséquence donc, ainsi, si bien que, de sorte que, tellement… que expriment un résultat.">
+          <summary><span class="item-name">Conséquence</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Donc, ainsi, si bien que, de sorte que, tellement… que expriment un résultat.</div>
+        </details>
+        <details class="item" data-search="but pour que, afin que, afin de, pour + infinitif indiquent l’objectif recherché.">
+          <summary><span class="item-name">But</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Pour que, afin que, afin de, pour + infinitif indiquent l’objectif recherché.</div>
+        </details>
+        <details class="item" data-search="condition si, à condition que, pourvu que, à moins que introduisent une condition ou une restriction.">
+          <summary><span class="item-name">Condition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Si, à condition que, pourvu que, à moins que introduisent une condition ou une restriction.</div>
+        </details>
+        <details class="item" data-search="concession / opposition bien que, quoique, même si, alors que, tandis que, pourtant marquent une opposition ou une concession.">
+          <summary><span class="item-name">Concession / opposition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Bien que, quoique, même si, alors que, tandis que, pourtant marquent une opposition ou une concession.</div>
+        </details>
+        <details class="item" data-search="temps quand, lorsque, dès que, avant que, après que, pendant que, depuis que situent les événements dans le temps.">
+          <summary><span class="item-name">Temps</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Quand, lorsque, dès que, avant que, après que, pendant que, depuis que situent les événements dans le temps.</div>
+        </details>
+        <details class="item" data-search="indicatif ou subjonctif après « bien que » et « avant que », on emploie le subjonctif. après « après que », on emploie l’indicatif. « si » hypothétique est suivi de l’indicatif, pas du conditionnel.">
+          <summary><span class="item-name">Indicatif ou subjonctif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Après « bien que » et « avant que », on emploie le subjonctif. Après « après que », on emploie l’indicatif. « Si » hypothétique est suivi de l’indicatif, pas du conditionnel.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="13">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>13. Orthographe lexicale et formation des mots</span><span class="section-count">23 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="féminin régulier on forme souvent le féminin en ajoutant -e : grand/grande. l’ajout peut entraîner une modification : sportif/sportive, heureux/heureuse.">
+          <summary><span class="item-name">Féminin régulier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On forme souvent le féminin en ajoutant -e : grand/grande. L’ajout peut entraîner une modification : sportif/sportive, heureux/heureuse.</div>
+        </details>
+        <details class="item" data-search="féminins en -er, -ier ils donnent généralement -ère, -ière : boulanger/boulangère, ouvrier/ouvrière.">
+          <summary><span class="item-name">Féminins en -er, -ier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils donnent généralement -ère, -ière : boulanger/boulangère, ouvrier/ouvrière.</div>
+        </details>
+        <details class="item" data-search="féminins en -eur / -teur les formes varient : chanteur/chanteuse, directeur/directrice. il faut connaître les familles et les exceptions.">
+          <summary><span class="item-name">Féminins en -eur / -teur</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les formes varient : chanteur/chanteuse, directeur/directrice. Il faut connaître les familles et les exceptions.</div>
+        </details>
+        <details class="item" data-search="féminins en -if ils donnent généralement -ive : actif/active, sportif/sportive.">
+          <summary><span class="item-name">Féminins en -if</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils donnent généralement -ive : actif/active, sportif/sportive.</div>
+        </details>
+        <details class="item" data-search="féminins en -eux ils donnent généralement -euse : heureux/heureuse, dangereux/dangereuse.">
+          <summary><span class="item-name">Féminins en -eux</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils donnent généralement -euse : heureux/heureuse, dangereux/dangereuse.</div>
+        </details>
+        <details class="item" data-search="féminins en -el, -eil, -en, -on la consonne finale est souvent doublée : cruel/cruelle, pareil/pareille, ancien/ancienne, bon/bonne.">
+          <summary><span class="item-name">Féminins en -el, -eil, -en, -on</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La consonne finale est souvent doublée : cruel/cruelle, pareil/pareille, ancien/ancienne, bon/bonne.</div>
+        </details>
+        <details class="item" data-search="préfixe élément placé avant le radical pour modifier le sens : refaire, impossible, préhistoire.">
+          <summary><span class="item-name">Préfixe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Élément placé avant le radical pour modifier le sens : refaire, impossible, préhistoire.</div>
+        </details>
+        <details class="item" data-search="suffixe élément placé après le radical pour former un mot : jardinier, rapidement, douceur.">
+          <summary><span class="item-name">Suffixe</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Élément placé après le radical pour former un mot : jardinier, rapidement, douceur.</div>
+        </details>
+        <details class="item" data-search="dérivation on forme un mot dérivé en ajoutant un préfixe ou un suffixe à un radical : heureux, malheureux, heureusement.">
+          <summary><span class="item-name">Dérivation</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On forme un mot dérivé en ajoutant un préfixe ou un suffixe à un radical : heureux, malheureux, heureusement.</div>
+        </details>
+        <details class="item" data-search="composition un mot composé associe plusieurs mots ou éléments : portefeuille, pomme de terre, arc-en-ciel.">
+          <summary><span class="item-name">Composition</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un mot composé associe plusieurs mots ou éléments : portefeuille, pomme de terre, arc-en-ciel.</div>
+        </details>
+        <details class="item" data-search="famille de mots les mots d’une même famille partagent un radical et un lien de sens : terre, terrain, terrestre.">
+          <summary><span class="item-name">Famille de mots</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les mots d’une même famille partagent un radical et un lien de sens : terre, terrain, terrestre.</div>
+        </details>
+        <details class="item" data-search="champ lexical ensemble de mots qui se rapportent à un même thème, sans nécessairement partager un radical : mer, vague, bateau, marin.">
+          <summary><span class="item-name">Champ lexical</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ensemble de mots qui se rapportent à un même thème, sans nécessairement partager un radical : mer, vague, bateau, marin.</div>
+        </details>
+        <details class="item" data-search="adverbes en -ment ils se forment souvent à partir du féminin de l’adjectif + -ment : lente/lentement ; vrai/vraiment ; récent/récemment.">
+          <summary><span class="item-name">Adverbes en -ment</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils se forment souvent à partir du féminin de l’adjectif + -ment : lente/lentement ; vrai/vraiment ; récent/récemment.</div>
+        </details>
+        <details class="item" data-search="accents l’accent aigu note généralement [e] ; l’accent grave peut noter [ɛ] ou distinguer des mots ; l’accent circonflexe marque parfois une ancienne lettre ou distingue des homophones.">
+          <summary><span class="item-name">Accents</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’accent aigu note généralement [e] ; l’accent grave peut noter [ɛ] ou distinguer des mots ; l’accent circonflexe marque parfois une ancienne lettre ou distingue des homophones.</div>
+        </details>
+        <details class="item" data-search="cédille la cédille sous c devant a, o, u permet de conserver le son [s] : garçon, reçu, lançons.">
+          <summary><span class="item-name">Cédille</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La cédille sous c devant a, o, u permet de conserver le son [s] : garçon, reçu, lançons.</div>
+        </details>
+        <details class="item" data-search="tréma le tréma indique que deux voyelles doivent être prononcées séparément : maïs, noël, naïf.">
+          <summary><span class="item-name">Tréma</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le tréma indique que deux voyelles doivent être prononcées séparément : maïs, Noël, naïf.</div>
+        </details>
+        <details class="item" data-search="élision la voyelle finale de certains mots disparaît devant une voyelle ou un h muet : l’arbre, qu’il, j’aime. on utilise l’apostrophe.">
+          <summary><span class="item-name">Élision</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La voyelle finale de certains mots disparaît devant une voyelle ou un h muet : l’arbre, qu’il, j’aime. On utilise l’apostrophe.</div>
+        </details>
+        <details class="item" data-search="lettres muettes certaines lettres finales ne se prononcent pas : grand, petit, temps. la forme féminine ou un mot de la famille peut aider à les retrouver.">
+          <summary><span class="item-name">Lettres muettes</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Certaines lettres finales ne se prononcent pas : grand, petit, temps. La forme féminine ou un mot de la famille peut aider à les retrouver.</div>
+        </details>
+        <details class="item" data-search="doubles consonnes le doublement dépend souvent de l’histoire et de la famille du mot : appeler/appel, addition, occasion. il n’existe pas de règle unique couvrant tous les cas.">
+          <summary><span class="item-name">Doubles consonnes</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le doublement dépend souvent de l’histoire et de la famille du mot : appeler/appel, addition, occasion. Il n’existe pas de règle unique couvrant tous les cas.</div>
+        </details>
+        <details class="item" data-search="terminaisons -tion / -sion le choix dépend de la formation du mot et de son origine : attention, décision, discussion. il faut mémoriser les familles et les formes usuelles.">
+          <summary><span class="item-name">Terminaisons -tion / -sion</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le choix dépend de la formation du mot et de son origine : attention, décision, discussion. Il faut mémoriser les familles et les formes usuelles.</div>
+        </details>
+        <details class="item" data-search="terminaisons -ance / -ence le choix n’est pas toujours prévisible : importance, prudence, différence. les mots de la même famille peuvent aider.">
+          <summary><span class="item-name">Terminaisons -ance / -ence</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le choix n’est pas toujours prévisible : importance, prudence, différence. Les mots de la même famille peuvent aider.</div>
+        </details>
+        <details class="item" data-search="terminaisons -ant / -ent ces finales peuvent être adjectivales ou verbales ; il faut distinguer le participe présent, l’adjectif verbal et les mots lexicaux.">
+          <summary><span class="item-name">Terminaisons -ant / -ent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ces finales peuvent être adjectivales ou verbales ; il faut distinguer le participe présent, l’adjectif verbal et les mots lexicaux.</div>
+        </details>
+        <details class="item" data-search="mots en -ail, -eil, -euil attention aux graphies : portail, réveil, fauteuil. après c ou g, on écrit souvent -ueil : accueil, orgueil.">
+          <summary><span class="item-name">Mots en -ail, -eil, -euil</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Attention aux graphies : portail, réveil, fauteuil. Après c ou g, on écrit souvent -ueil : accueil, orgueil.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="14">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>14. Mots et accords particuliers</span><span class="section-count">15 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="demi placée avant le nom, demi est invariable et relié par un trait d’union : une demi-heure. placée après, elle s’accorde en genre mais reste au singulier : deux heures et demie.">
+          <summary><span class="item-name">Demi</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Placée avant le nom, demi est invariable et relié par un trait d’union : une demi-heure. Placée après, elle s’accorde en genre mais reste au singulier : deux heures et demie.</div>
+        </details>
+        <details class="item" data-search="nu dans certaines expressions figées, nu est invariable et relié par un trait d’union : nu-pieds, nu-tête. dans « pieds nus », il s’accorde normalement.">
+          <summary><span class="item-name">Nu</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans certaines expressions figées, nu est invariable et relié par un trait d’union : nu-pieds, nu-tête. Dans « pieds nus », il s’accorde normalement.</div>
+        </details>
+        <details class="item" data-search="feu au sens de « défunt », feu peut rester invariable lorsqu’il précède immédiatement le nom, mais s’accorde lorsqu’il en est séparé ou attribut : feu ma tante ; ma tante est feue.">
+          <summary><span class="item-name">Feu</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Au sens de « défunt », feu peut rester invariable lorsqu’il précède immédiatement le nom, mais s’accorde lorsqu’il en est séparé ou attribut : feu ma tante ; ma tante est feue.</div>
+        </details>
+        <details class="item" data-search="ci-joint / ci-inclus / ci-annexé l’accord dépend de leur fonction et de leur place. placés avant le nom sans déterminant, ils sont généralement invariables ; employés comme adjectifs ou après le nom, ils s’accordent.">
+          <summary><span class="item-name">Ci-joint / ci-inclus / ci-annexé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’accord dépend de leur fonction et de leur place. Placés avant le nom sans déterminant, ils sont généralement invariables ; employés comme adjectifs ou après le nom, ils s’accordent.</div>
+        </details>
+        <details class="item" data-search="possible dans « le plus possible » ou « le moins possible », possible reste généralement invariable : faites le plus d’exercices possible. dans d’autres constructions, il s’accorde normalement.">
+          <summary><span class="item-name">Possible</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans « le plus possible » ou « le moins possible », possible reste généralement invariable : faites le plus d’exercices possible. Dans d’autres constructions, il s’accorde normalement.</div>
+        </details>
+        <details class="item" data-search="tel / tel que tel s’accorde avec le nom auquel il se rapporte : de telles erreurs. dans « tel que », les deux éléments s’accordent selon leur fonction : des fleurs telles que les roses.">
+          <summary><span class="item-name">Tel / tel que</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Tel s’accorde avec le nom auquel il se rapporte : de telles erreurs. Dans « tel que », les deux éléments s’accordent selon leur fonction : des fleurs telles que les roses.</div>
+        </details>
+        <details class="item" data-search="avoir l’air si air signifie « apparence », l’adjectif peut s’accorder avec air ; si l’expression signifie « sembler », l’accord avec le sujet est fréquent : elles ont l’air fatigué / fatiguées selon le sens et l’analyse.">
+          <summary><span class="item-name">Avoir l’air</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Si air signifie « apparence », l’adjectif peut s’accorder avec air ; si l’expression signifie « sembler », l’accord avec le sujet est fréquent : elles ont l’air fatigué / fatiguées selon le sens et l’analyse.</div>
+        </details>
+        <details class="item" data-search="se rendre compte dans « elles se sont rendu compte », rendu reste invariable : le cod « compte » suit le participe passé dans l’expression.">
+          <summary><span class="item-name">Se rendre compte</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans « elles se sont rendu compte », rendu reste invariable : le COD « compte » suit le participe passé dans l’expression.</div>
+        </details>
+        <details class="item" data-search="avoir affaire / avoir à faire « avoir affaire à » signifie être en relation avec quelqu’un ou quelque chose. « avoir à faire » signifie avoir quelque chose à accomplir.">
+          <summary><span class="item-name">Avoir affaire / avoir à faire</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">« Avoir affaire à » signifie être en relation avec quelqu’un ou quelque chose. « Avoir à faire » signifie avoir quelque chose à accomplir.</div>
+        </details>
+        <details class="item" data-search="pallier le verbe pallier se construit directement avec un cod : pallier un manque, et non « pallier à un manque ».">
+          <summary><span class="item-name">Pallier</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le verbe pallier se construit directement avec un COD : pallier un manque, et non « pallier à un manque ».</div>
+        </details>
+        <details class="item" data-search="se rappeler / se souvenir on se rappelle quelque chose (construction directe) ; on se souvient de quelque chose (construction avec de).">
+          <summary><span class="item-name">Se rappeler / se souvenir</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On se rappelle quelque chose (construction directe) ; on se souvient de quelque chose (construction avec de).</div>
+        </details>
+        <details class="item" data-search="après que / avant que après que est suivi de l’indicatif ; avant que est suivi du subjonctif : après qu’il est parti ; avant qu’il parte.">
+          <summary><span class="item-name">Après que / avant que</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Après que est suivi de l’indicatif ; avant que est suivi du subjonctif : après qu’il est parti ; avant qu’il parte.</div>
+        </details>
+        <details class="item" data-search="si hypothétique dans une hypothèse introduite par si, on n’emploie pas le conditionnel juste après si : si j’avais su, je serais venu ; si tu viens, je partirai.">
+          <summary><span class="item-name">Si hypothétique</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Dans une hypothèse introduite par si, on n’emploie pas le conditionnel juste après si : si j’avais su, je serais venu ; si tu viens, je partirai.</div>
+        </details>
+        <details class="item" data-search="on et accord on commande un verbe au singulier : on arrive. un adjectif ou un participe peut s’accorder au sens lorsque on désigne clairement plusieurs personnes : on est contents.">
+          <summary><span class="item-name">On et accord</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">On commande un verbe au singulier : on arrive. Un adjectif ou un participe peut s’accorder au sens lorsque on désigne clairement plusieurs personnes : on est contents.</div>
+        </details>
+        <details class="item" data-search="quelque chose de + adjectif après quelque chose, rien, personne, l’adjectif est généralement au masculin singulier : quelque chose d’intéressant ; rien de nouveau.">
+          <summary><span class="item-name">Quelque chose de + adjectif</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Après quelque chose, rien, personne, l’adjectif est généralement au masculin singulier : quelque chose d’intéressant ; rien de nouveau.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="15">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>15. Ponctuation et majuscules</span><span class="section-count">11 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="point il termine une phrase déclarative ou une phrase impérative non exclamative.">
+          <summary><span class="item-name">Point</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il termine une phrase déclarative ou une phrase impérative non exclamative.</div>
+        </details>
+        <details class="item" data-search="virgule elle sépare des éléments d’une énumération, isole une incise ou un complément détaché. elle ne sépare normalement ni le sujet du verbe ni le verbe de son cod.">
+          <summary><span class="item-name">Virgule</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Elle sépare des éléments d’une énumération, isole une incise ou un complément détaché. Elle ne sépare normalement ni le sujet du verbe ni le verbe de son COD.</div>
+        </details>
+        <details class="item" data-search="point-virgule il sépare des propositions liées par le sens, souvent plus autonomes qu’avec une virgule.">
+          <summary><span class="item-name">Point-virgule</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il sépare des propositions liées par le sens, souvent plus autonomes qu’avec une virgule.</div>
+        </details>
+        <details class="item" data-search="deux-points ils introduisent souvent une explication, une énumération, une conséquence ou des paroles rapportées.">
+          <summary><span class="item-name">Deux-points</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils introduisent souvent une explication, une énumération, une conséquence ou des paroles rapportées.</div>
+        </details>
+        <details class="item" data-search="points de suspension ils signalent une interruption, une hésitation ou une suite laissée en suspens. ils sont au nombre de trois.">
+          <summary><span class="item-name">Points de suspension</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Ils signalent une interruption, une hésitation ou une suite laissée en suspens. Ils sont au nombre de trois.</div>
+        </details>
+        <details class="item" data-search="point d’interrogation / d’exclamation le point d’interrogation marque une question directe ; le point d’exclamation marque une émotion, un ordre ou une intensité.">
+          <summary><span class="item-name">Point d’interrogation / d’exclamation</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le point d’interrogation marque une question directe ; le point d’exclamation marque une émotion, un ordre ou une intensité.</div>
+        </details>
+        <details class="item" data-search="guillemets et tirets les guillemets encadrent une citation ou des paroles ; les tirets peuvent marquer les changements de locuteur dans un dialogue.">
+          <summary><span class="item-name">Guillemets et tirets</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les guillemets encadrent une citation ou des paroles ; les tirets peuvent marquer les changements de locuteur dans un dialogue.</div>
+        </details>
+        <details class="item" data-search="majuscule en début de phrase une phrase commence par une majuscule après un point, un point d’interrogation ou un point d’exclamation terminant la phrase.">
+          <summary><span class="item-name">Majuscule en début de phrase</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une phrase commence par une majuscule après un point, un point d’interrogation ou un point d’exclamation terminant la phrase.</div>
+        </details>
+        <details class="item" data-search="noms propres les noms propres prennent une majuscule : paris, victor hugo, la seine.">
+          <summary><span class="item-name">Noms propres</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les noms propres prennent une majuscule : Paris, Victor Hugo, la Seine.</div>
+        </details>
+        <details class="item" data-search="noms et adjectifs de nationalité les noms désignant les habitants prennent une majuscule : les français. les adjectifs de nationalité prennent une minuscule : un écrivain français.">
+          <summary><span class="item-name">Noms et adjectifs de nationalité</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les noms désignant les habitants prennent une majuscule : les Français. Les adjectifs de nationalité prennent une minuscule : un écrivain français.</div>
+        </details>
+        <details class="item" data-search="ponctuation du dialogue les paroles rapportées peuvent être introduites par des guillemets et les changements de locuteur par des tirets. la présentation dépend du choix typographique.">
+          <summary><span class="item-name">Ponctuation du dialogue</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les paroles rapportées peuvent être introduites par des guillemets et les changements de locuteur par des tirets. La présentation dépend du choix typographique.</div>
+        </details></div>
+    </section>
+    <section class="section" data-section="16">
+      <div class="section-heading"><input class="section-pick" type="checkbox"><button class="section-toggle" type="button" aria-expanded="false"><span>16. Valeurs des temps et vocabulaire grammatical</span><span class="section-count">20 points</span></button></div>
+      <div class="section-content">
+        <details class="item" data-search="présent d’énonciation il indique ce qui se déroule au moment où l’on parle : je lis.">
+          <summary><span class="item-name">Présent d’énonciation</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il indique ce qui se déroule au moment où l’on parle : je lis.</div>
+        </details>
+        <details class="item" data-search="présent de vérité générale il exprime un fait considéré comme toujours vrai : la terre tourne autour du soleil.">
+          <summary><span class="item-name">Présent de vérité générale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il exprime un fait considéré comme toujours vrai : la Terre tourne autour du Soleil.</div>
+        </details>
+        <details class="item" data-search="présent d’habitude il exprime une action répétée : chaque matin, elle court.">
+          <summary><span class="item-name">Présent d’habitude</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il exprime une action répétée : chaque matin, elle court.</div>
+        </details>
+        <details class="item" data-search="présent de narration il rend un récit passé plus vivant : soudain, il ouvre la porte.">
+          <summary><span class="item-name">Présent de narration</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il rend un récit passé plus vivant : soudain, il ouvre la porte.</div>
+        </details>
+        <details class="item" data-search="présent à valeur de futur il peut exprimer un événement programmé ou proche : demain, je pars.">
+          <summary><span class="item-name">Présent à valeur de futur</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il peut exprimer un événement programmé ou proche : demain, je pars.</div>
+        </details>
+        <details class="item" data-search="imparfait il sert notamment à décrire, exprimer une habitude ou présenter une action en cours dans le passé.">
+          <summary><span class="item-name">Imparfait</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il sert notamment à décrire, exprimer une habitude ou présenter une action en cours dans le passé.</div>
+        </details>
+        <details class="item" data-search="passé simple il présente souvent les actions de premier plan dans un récit écrit au passé.">
+          <summary><span class="item-name">Passé simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il présente souvent les actions de premier plan dans un récit écrit au passé.</div>
+        </details>
+        <details class="item" data-search="passé composé il présente une action passée achevée et est très utilisé à l’oral et dans les récits contemporains.">
+          <summary><span class="item-name">Passé composé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il présente une action passée achevée et est très utilisé à l’oral et dans les récits contemporains.</div>
+        </details>
+        <details class="item" data-search="plus-que-parfait il exprime une action antérieure à une autre action passée : il avait déjà quitté la maison quand j’arrivai.">
+          <summary><span class="item-name">Plus-que-parfait</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il exprime une action antérieure à une autre action passée : il avait déjà quitté la maison quand j’arrivai.</div>
+        </details>
+        <details class="item" data-search="futur simple il situe un fait après le moment de l’énonciation : demain, nous partirons.">
+          <summary><span class="item-name">Futur simple</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il situe un fait après le moment de l’énonciation : demain, nous partirons.</div>
+        </details>
+        <details class="item" data-search="conditionnel il peut exprimer une hypothèse, une demande atténuée ou une information présentée comme incertaine : je voudrais ; il serait absent.">
+          <summary><span class="item-name">Conditionnel</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Il peut exprimer une hypothèse, une demande atténuée ou une information présentée comme incertaine : je voudrais ; il serait absent.</div>
+        </details>
+        <details class="item" data-search="concordance des temps les temps des propositions doivent être cohérents entre eux, notamment dans le discours rapporté et les phrases complexes.">
+          <summary><span class="item-name">Concordance des temps</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Les temps des propositions doivent être cohérents entre eux, notamment dans le discours rapporté et les phrases complexes.</div>
+        </details>
+        <details class="item" data-search="radical et terminaison le radical porte le sens lexical du verbe ; la terminaison indique notamment la personne, le nombre, le temps et le mode.">
+          <summary><span class="item-name">Radical et terminaison</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le radical porte le sens lexical du verbe ; la terminaison indique notamment la personne, le nombre, le temps et le mode.</div>
+        </details>
+        <details class="item" data-search="mode le mode présente la manière dont le locuteur envisage le procès : indicatif, subjonctif, impératif, conditionnel (traditionnellement classé comme mode), infinitif, participe.">
+          <summary><span class="item-name">Mode</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le mode présente la manière dont le locuteur envisage le procès : indicatif, subjonctif, impératif, conditionnel (traditionnellement classé comme mode), infinitif, participe.</div>
+        </details>
+        <details class="item" data-search="temps simple / composé un temps simple est formé d’un seul mot verbal ; un temps composé associe un auxiliaire et un participe passé.">
+          <summary><span class="item-name">Temps simple / composé</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un temps simple est formé d’un seul mot verbal ; un temps composé associe un auxiliaire et un participe passé.</div>
+        </details>
+        <details class="item" data-search="voix active / passive / pronominale la voix indique la relation entre le sujet et l’action : le sujet agit, subit l’action ou participe à une construction pronominale.">
+          <summary><span class="item-name">Voix active / passive / pronominale</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">La voix indique la relation entre le sujet et l’action : le sujet agit, subit l’action ou participe à une construction pronominale.</div>
+        </details>
+        <details class="item" data-search="antécédent l’antécédent est le mot ou groupe de mots repris par un pronom relatif : le livre que je lis.">
+          <summary><span class="item-name">Antécédent</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">L’antécédent est le mot ou groupe de mots repris par un pronom relatif : le livre que je lis.</div>
+        </details>
+        <details class="item" data-search="anaphore et reprise une anaphore reprend un élément déjà mentionné, par un pronom, un groupe nominal ou un autre procédé.">
+          <summary><span class="item-name">Anaphore et reprise</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Une anaphore reprend un élément déjà mentionné, par un pronom, un groupe nominal ou un autre procédé.</div>
+        </details>
+        <details class="item" data-search="discours direct / indirect le discours direct reproduit les paroles telles quelles ; le discours indirect les intègre dans une phrase et peut entraîner des changements de pronoms, de temps et de repères.">
+          <summary><span class="item-name">Discours direct / indirect</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Le discours direct reproduit les paroles telles quelles ; le discours indirect les intègre dans une phrase et peut entraîner des changements de pronoms, de temps et de repères.</div>
+        </details>
+        <details class="item" data-search="connecteur logique un connecteur indique le lien entre des idées ou propositions : pourtant, donc, en effet, cependant, enfin.">
+          <summary><span class="item-name">Connecteur logique</span><span class="chevron" aria-hidden="true">⌄</span></summary>
+          <div class="explanation">Un connecteur indique le lien entre des idées ou propositions : pourtant, donc, en effet, cependant, enfin.</div>
+        </details></div>
+    </section></div>
+<div class="empty" id="empty">Aucun point ne correspond à votre recherche.</div>
+<footer>Référentiel de travail : les règles sont formulées de manière synthétique. Certaines constructions admettent des variantes ou dépendent du sens ; pour les cas litigieux, vérifier un dictionnaire de référence. Le niveau indiqué est volontairement plus large que le seul programme strict de 5e.</footer>
+</main>
+<script>
+const search=document.getElementById('search');
+const statusFilter=document.getElementById('statusFilter');
+const sections=[...document.querySelectorAll('.section')];
+const items=[...document.querySelectorAll('.item')];
+const statuses=[
+ {value:'apprendre',label:'À apprendre'},
+ {value:'travailler',label:'À travailler'},
+ {value:'maitrise',label:'Maîtrisé'}
+];
+function normalizeStatus(value){
+ if(value==='maitrise')return 'maitrise';
+ if(value==='travailler'||value==='revoir'||value==='retravailler')return 'travailler';
+ return 'apprendre';
+}
+// Statuts sous forme de boutons directement cliquables ; le select caché conserve la compatibilité avec sauvegarde et filtres.
+items.forEach((item,index)=>{
+ const row=document.createElement('div'); row.className='item-row'; row.dataset.index=String(index);
+ item.parentNode.insertBefore(row,item); row.appendChild(item);
+ const pick=document.createElement('input'); pick.type='checkbox'; pick.className='item-pick'; pick.setAttribute('aria-label','Sélectionner la notion '+(item.querySelector('.item-name')?.textContent||''));
+ row.insertBefore(pick,item);
+ const select=document.createElement('select'); select.className='status-select';
+ select.setAttribute('aria-label','État de la notion : '+(item.querySelector('.item-name')?.textContent||''));
+ statuses.forEach(st=>{const option=document.createElement('option');option.value=st.value;option.textContent=st.label;select.appendChild(option)});
+ row.insertBefore(select,item);
+ const group=document.createElement('div');group.className='status-buttons';group.setAttribute('role','group');group.setAttribute('aria-label','Statut de '+(item.querySelector('.item-name')?.textContent||''));
+ statuses.forEach(st=>{
+  const b=document.createElement('button');b.type='button';b.className='status-choice';b.textContent=st.label;b.dataset.value=st.value;b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',()=>{select.value=st.value;row.dataset.status=st.value;syncStatusButtons(row);updateProgress();filterItems()});group.appendChild(b);
+ });
+ row.insertBefore(group,item);
+ select.addEventListener('change',()=>{row.dataset.status=select.value;syncStatusButtons(row);updateProgress();filterItems()});
+ pick.addEventListener('change',updateSelectionCount);
+});
+function syncStatusButtons(row){row.querySelectorAll('.status-choice').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===row.querySelector('.status-select').value)))}
+const rows=[...document.querySelectorAll('.item-row')];
+const quizPanel=document.getElementById('quizPanel');
+function selectedRows(){return rows.filter(row=>row.querySelector('.item-pick').checked)}
+function updateSelectionCount(){
+ document.getElementById('quizPrompt').textContent=`Préparer un quiz à partir de la sélection (${selectedRows().length})`;
+ updateSectionSelectionStates();
+}
+function updateSectionSelectionStates(){
+ sections.forEach(section=>{
+  const picks=[...section.querySelectorAll('.item-pick')];
+  const chapterPick=section.querySelector('.section-pick');
+  const selected=picks.filter(pick=>pick.checked).length;
+  chapterPick.checked=picks.length>0&&selected===picks.length;
+  chapterPick.indeterminate=selected>0&&selected<picks.length;
+ });
+}
+async function copyQuizPromptText(prompt){
+ const promptBox=document.getElementById('quizPromptText');
+ const copyStatus=document.getElementById('quizCopyStatus');
+ const copiedMessage='Prompt copié dans le presse-papiers.';
+ const errorMessage='Échec de la copie. Sélectionnez le prompt et copiez-le manuellement.';
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(prompt);
+   copyStatus.textContent=copiedMessage;
+   return;
+  }
+ }catch(err){}
+ try{
+  promptBox.focus();promptBox.select();
+  if(document.execCommand('copy')) copyStatus.textContent=copiedMessage;
+  else copyStatus.textContent=errorMessage;
+ }catch(err){copyStatus.textContent=errorMessage;}
+}
+function buildQuizPrompt(){
+ const chosen=selectedRows();
+ if(!chosen.length){const status=document.getElementById('quizWarning');status.textContent='Sélectionne d’abord au moins une notion à l’aide des cases à cocher, puis relance la préparation.';return;}
+ document.getElementById('quizWarning').textContent='';
+ // Ordre aléatoire : la liste transmise ne suit pas le classement du référentiel.
+ for(let i=chosen.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[chosen[i],chosen[j]]=[chosen[j],chosen[i]];}
+ const list=chosen.map((row,i)=>{const item=row.querySelector('.item');return `${i+1}. ${item.querySelector('.item-name').textContent.trim()}\n   Repère / contenu à évaluer : ${item.querySelector('.explanation')?.textContent.trim()||''}`}).join('\n\n');
+ const prompt=`Tu es un concepteur exigeant de quiz de vérification des connaissances en français, pour un niveau fin de 5e. Construis un quiz qui permette de déterminer si l'élève maîtrise réellement les notions sélectionnées ci-dessous. Il ne s'agit PAS d'une évaluation scolaire progressive ni d'un contrôle organisé par chapitre : il faut éprouver la solidité des connaissances, y compris dans leurs cas limites.
+
+Principes impératifs :
+- Mélange complètement les questions : ne respecte ni l'ordre de la liste ni un regroupement par notion.
+- Ne donne jamais le nom de la notion testée dans l'énoncé, dans un titre, ni dans une indication avant la réponse. C'est à l'élève de reconnaître quelle règle ou distinction mobiliser.
+- Construis des questions discriminantes, avec des pièges pertinents : exceptions, cas proches, formulations trompeuses mais correctes, erreurs fréquentes, accords ou choix qui ne se décident qu'en analysant précisément la phrase. Les pièges doivent être justes et lever toute ambiguïté.
+- Lorsque plusieurs notions sélectionnées sont proches ou peuvent interagir, propose aussi des questions qui les combinent afin de vérifier que l'élève sait les distinguer et les mobiliser simultanément.
+- Varie les tâches : corriger une phrase fautive, choisir entre plusieurs formulations proches, justifier une forme, compléter, transformer, analyser un cas délicat ou repérer une affirmation fausse. Évite les questions de simple récitation.
+- Ne suis aucune progression du facile au difficile : alterne les difficultés et les types de pièges.
+- N'introduis pas de notions non sélectionnées comme objet d'évaluation. Les autres éléments de langue ne peuvent servir que de contexte nécessaire.
+- Formule des énoncés précis, naturels et sans ambiguïté. Les distracteurs doivent être plausibles et correspondre à de vraies erreurs de raisonnement.
+- L'intitulé, la consigne et les exemples d'une question ne doivent pas laisser deviner la règle testée. N'utilise ni rubriques ni parties thématiques.
+- Glisse des phrases correctes qui ont l'air fautives : l'élève ne doit pas pouvoir supposer qu'il y a toujours une erreur.
+- Les repères fournis sont des résumés. Si l'un d'eux est inexact ou incomplet, applique la règle correcte et signale-le dans le corrigé.
+- Avant de répondre, vérifie chaque question et chaque réponse du corrigé.
+- Ne révèle pas les réponses au fil du quiz. Présente d'abord toutes les questions seules, puis un corrigé séparé.
+- Dans le corrigé seulement, indique les notions et règles mobilisées, explique le raisonnement attendu et pourquoi les pièges sont faux ou pertinents.
+- Le nombre de questions doit être suffisant pour couvrir les notions et leurs interactions, sans imposer mécaniquement une question isolée par notion. Privilégie la qualité discriminante à la répétition.
+
+NOTIONS ET REPÈRES DE CONTENU À MAÎTRISER :
+
+${list}
+
+Présente un quiz numéroté, mélangé et sans étiquettes de notions, puis un corrigé détaillé dans une seconde partie. Le quiz doit permettre de révéler les confusions et les maîtrises superficielles, pas simplement de vérifier que le cours a été appris dans l'ordre.`;
+ const promptBox=document.getElementById('quizPromptText');
+ const copyStatus=document.getElementById('quizCopyStatus');
+ promptBox.value=prompt;
+ quizPanel.hidden=false;quizPanel.style.display='block';copyStatus.textContent='';
+ copyQuizPromptText(prompt);
+ quizPanel.scrollIntoView({behavior:'smooth',block:'nearest'});
+ }
+// Le bouton utilise aussi un gestionnaire inline pour rester fonctionnel même si un autre gestionnaire est perturbé.
+document.getElementById('clearSelection').addEventListener('click',()=>{rows.forEach(row=>row.querySelector('.item-pick').checked=false);updateSelectionCount()});
+document.getElementById('closeQuizPrompt').addEventListener('click',()=>{quizPanel.style.display='none';quizPanel.hidden=true;});
+document.getElementById('copyQuizPrompt').addEventListener('click',()=>copyQuizPromptText(document.getElementById('quizPromptText').value));
+const statusKey='referentiel-grammaire-5e-statuts-v3';
+const previousStatusKey='referentiel-grammaire-5e-statuts-v2';
+const legacyKey='referentiel-grammaire-5e-maitrise-v1';
+function saveStatuses(){
+ try{localStorage.setItem(statusKey,JSON.stringify(rows.map(row=>row.querySelector('.status-select').value)))}catch(e){}
+}
+function exportBackup(){
+ const data={
+  format:'referentiel-grammaire-5e-backup',
+  version:2,
+  exportedAt:new Date().toISOString(),
+  statuses:Object.fromEntries(rows.map(row=>[row.querySelector('.item-name').textContent.trim(),row.querySelector('.status-select').value]))
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ const date=new Date().toISOString().slice(0,10);
+ a.href=url;a.download=`sauvegarde-grammaire-5e-${date}.json`;
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ document.getElementById('backupStatus').textContent='Sauvegarde exportée.';
+}
+document.getElementById('exportBackup').addEventListener('click',exportBackup);
+document.getElementById('importBackup').addEventListener('click',()=>document.getElementById('backupFile').click());
+document.getElementById('backupFile').addEventListener('change',async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  const saved=data.statuses;
+  if(!saved||typeof saved!=='object'||Array.isArray(saved))throw new Error('Format invalide');
+  if(!confirm('Importer cette sauvegarde ? Les états actuels des notions seront remplacés.'))return;
+  let imported=0;
+  rows.forEach(row=>{
+   const title=row.querySelector('.item-name').textContent.trim(),value=saved[title];
+   if(value!==undefined){const normalized=normalizeStatus(value);row.querySelector('.status-select').value=normalized;row.dataset.status=normalized;syncStatusButtons(row);imported++;}
+  });
+  updateProgress();filterItems();
+  document.getElementById('backupStatus').textContent=`Sauvegarde importée : ${imported} notion(s) restaurée(s).`;
+ }catch(error){alert('Impossible de lire cette sauvegarde. Vérifie que tu as sélectionné un fichier JSON exporté depuis le référentiel.');}
+ finally{event.target.value='';}
+});
+function updateProgress(){
+ const selects=rows.map(row=>row.querySelector('.status-select'));
+ const done=selects.filter(sel=>sel.value==='maitrise').length;
+ const total=selects.length, percent=total?Math.round(done/total*100):0;
+ document.getElementById('progress-label').textContent=`${done} / ${total} règle(s) maîtrisée(s)`;
+ document.getElementById('progress-percent').textContent=`${percent} %`;
+ document.getElementById('progressFill').style.width=`${percent}%`;
+ const bar=document.getElementById('progressbar');bar.setAttribute('aria-valuenow',String(percent));
+ const remaining=total-done;
+ document.getElementById('remaining-label').textContent=remaining===0?'Bravo : toutes les règles sont maîtrisées !':`${remaining} règle(s) à travailler`;
+ saveStatuses();
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(statusKey)||'null');
+ const previous=JSON.parse(localStorage.getItem(previousStatusKey)||'null');
+ const source=Array.isArray(saved)?saved:previous;
+ if(Array.isArray(source)) rows.forEach((row,i)=>{row.querySelector('.status-select').value=normalizeStatus(source[i])});
+ else {
+  // Reprise des anciennes cases cochées : elles deviennent « Maîtrisé ».
+  const legacy=JSON.parse(localStorage.getItem(legacyKey)||'null');
+  if(Array.isArray(legacy)) rows.forEach((row,i)=>{if(legacy[i])row.querySelector('.status-select').value='maitrise'});
+ }
+}catch(e){}
+rows.forEach(row=>{row.dataset.status=row.querySelector('.status-select').value;syncStatusButtons(row)});
+updateSelectionCount();
+function filterItems(){
+ const q=search.value.trim().toLocaleLowerCase('fr'), chosen=statusFilter.value;
+ let visible=0;
+ sections.forEach(section=>{
+  let count=0;
+  section.querySelectorAll('.item-row').forEach(row=>{
+   const item=row.querySelector('.item');
+   const matchText=!q||item.dataset.search.includes(q);
+   const matchStatus=chosen==='tous'||row.querySelector('.status-select').value===chosen;
+   const show=matchText&&matchStatus;row.hidden=!show;
+   if(show){count++;visible++}
+  });
+  section.hidden=count===0;
+  const sectionButton=section.querySelector('.section-toggle'),sectionContent=section.querySelector('.section-content');
+  const filtering=Boolean(q||chosen!=='tous');
+  if(filtering&&count){
+   if(sectionButton.getAttribute('aria-expanded')!=='true')section.dataset.filterExpanded='true';
+   sectionButton.setAttribute('aria-expanded','true');sectionContent.style.display='block';
+  }else if(!filtering&&section.dataset.filterExpanded==='true'){
+   section.dataset.filterExpanded='';sectionButton.setAttribute('aria-expanded','false');sectionContent.style.display='none';
+  }
+ });
+ document.getElementById('empty').style.display=visible?'none':'block';
+ document.getElementById('results').textContent=(q||chosen!=='tous')?`${visible} notion(s) affichée(s)`:'Affichage complet';
+}
+search.addEventListener('input',filterItems);statusFilter.addEventListener('change',filterItems);
+document.getElementById('openAll').addEventListener('click',()=>{
+ sections.forEach(s=>{s.dataset.filterExpanded='';if(!s.hidden)s.querySelector('.section-content').style.display='block'});
+ items.forEach(i=>{if(!i.closest('.item-row').hidden)i.open=true});
+ sections.forEach(s=>{if(!s.hidden)s.querySelector('.section-toggle').setAttribute('aria-expanded','true')});
+});
+document.getElementById('closeAll').addEventListener('click',()=>{
+ items.forEach(i=>i.open=false);
+ sections.forEach(s=>{s.dataset.filterExpanded='';s.querySelector('.section-content').style.display='none';s.querySelector('.section-toggle').setAttribute('aria-expanded','false')});
+});
+sections.forEach(s=>{
+ const btn=s.querySelector('.section-toggle'),content=s.querySelector('.section-content'),chapterPick=s.querySelector('.section-pick');
+ const toggleSection=()=>{s.dataset.filterExpanded='';const expanded=btn.getAttribute('aria-expanded')==='true';btn.setAttribute('aria-expanded',String(!expanded));content.style.display=expanded?'none':'block'};
+ // Les chapitres commencent tous repliés, indépendamment du style par défaut du navigateur.
+ s.querySelectorAll('details.item').forEach(item=>{item.open=false});
+ content.style.display='none';btn.setAttribute('aria-expanded','false');
+ btn.addEventListener('click',toggleSection);
+ chapterPick.setAttribute('aria-label','Sélectionner toutes les notions du chapitre '+(s.querySelector('.section-toggle > span:first-child')?.textContent.trim()||''));
+ chapterPick.addEventListener('click',event=>event.stopPropagation());
+ chapterPick.addEventListener('keydown',event=>event.stopPropagation());
+ chapterPick.addEventListener('change',()=>{
+  const checked=chapterPick.checked;
+  s.querySelectorAll('.item-pick').forEach(pick=>{pick.checked=checked});
+  updateSelectionCount();
+ });
+});
+document.getElementById('resetProgress').addEventListener('click',()=>{
+ if(!confirm('Réinitialiser tous les états des notions ?'))return;
+ rows.forEach(row=>{row.querySelector('.status-select').value='apprendre';row.dataset.status='apprendre';syncStatusButtons(row)});
+ statusFilter.value='tous';search.value='';updateProgress();filterItems();
+});
+updateProgress();filterItems();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
